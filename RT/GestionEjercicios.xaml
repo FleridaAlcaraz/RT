@@ -1,0 +1,275 @@
+﻿<UserControl x:Class="RT.GestionEjercicios"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20">
+
+            <!-- Aqui podemos agregar ejercicios -->
+            <Border Background="#FFFFFF"
+                    BorderBrush="#E5E7EB"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="22"
+                    Margin="0,0,0,22">
+                <StackPanel>
+                    <TextBlock Text="Agregar Nuevo Ejercicio"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="#111111"
+                               Margin="0,0,0,6"/>
+                    <Separator Background="#9CA3AF" Margin="0,0,0,16"/>
+
+                    <!-- Categoria a la que pertenece y nombre -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Categoría (Músculo):"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="#222222"
+                                       Margin="0,0,0,6"/>
+                            <ComboBox x:Name="cmbCategoriaNuevo"
+                                      Height="34"
+                                      FontSize="13"
+                                      VerticalContentAlignment="Center"
+                                      SelectedIndex="0">
+                                <ComboBoxItem Content="Pecho"/>
+                                <ComboBoxItem Content="Pierna"/>
+                                <ComboBoxItem Content="Espalda"/>
+                                <ComboBoxItem Content="Brazo"/>
+                                <ComboBoxItem Content="Hombro"/>
+                                <ComboBoxItem Content="Abdomen"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Nombre del Ejercicio:"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="#222222"
+                                       Margin="0,0,0,6"/>
+                            <TextBox x:Name="txtNombreNuevo"
+                                     Height="34"
+                                     Padding="10,6"
+                                     FontSize="13"
+                                     VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Subir Video -->
+                    <TextBlock Text="Video demostrativo del ejercicio:"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               Foreground="#222222"
+                               Margin="0,0,0,6"/>
+
+                    <Border Background="#F9FAFB"
+                            BorderBrush="#D1D5DB"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10"
+                            Margin="0,0,0,14">
+                        <DockPanel>
+                            <Button x:Name="btnSubirVideoNuevo"
+                                    Content="Seleccionar Video..."
+                                    Click="BtnSubirVideoNuevo_Click"
+                                    DockPanel.Dock="Left"
+                                    Background="#0B5ED7"
+                                    Foreground="#FFFFFF"
+                                    FontWeight="SemiBold"
+                                    FontSize="12"
+                                    Padding="14,6"
+                                    BorderThickness="0"
+                                    Cursor="Hand"/>
+
+                            <TextBlock x:Name="lblVideoNuevo"
+                                       Text="Ningún archivo seleccionado"
+                                       VerticalAlignment="Center"
+                                       Margin="12,0,0,0"
+                                       FontSize="13"
+                                       Foreground="#4B5563"/>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Descripción -->
+                    <TextBlock Text="Descripción / técnica del ejercicio:"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               Foreground="#222222"
+                               Margin="0,0,0,6"/>
+                    <TextBox x:Name="txtDescripcionNuevo"
+                             Height="74"
+                             Padding="10,8"
+                             FontSize="13"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             Margin="0,0,0,18"/>
+
+                    <!-- Botón Agregar -->
+                    <Button x:Name="btnAgregarEjercicio"
+                            Content="Agregar Ejercicio"
+                            Click="BtnAgregarEjercicio_Click"
+                            Height="38"
+                            Background="#4CAF50"
+                            Foreground="#FFFFFF"
+                            FontSize="13"
+                            FontWeight="Bold"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Aqui podemos modificar ejercicios -->
+            <Border Background="#EFF6FF"
+                    BorderBrush="#93C5FD"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="22">
+                <StackPanel>
+                    <TextBlock Text="Modificar Ejercicio"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="#111111"
+                               Margin="0,0,0,6"/>
+                    <Separator Background="#9CA3AF" Margin="0,0,0,16"/>
+
+                    <!-- Selector de ejercicio a editar -->
+                    <TextBlock Text="Selecciona el ejercicio que deseas modificar:"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               Foreground="#1F2937"
+                               Margin="0,0,0,6"/>
+                    <ComboBox x:Name="cmbEjercicioEditar"
+                              SelectionChanged="CmbEjercicioEditar_SelectionChanged"
+                              Height="36"
+                              FontSize="13"
+                              VerticalContentAlignment="Center"
+                              Margin="0,0,0,16"/>
+
+                    <!-- Panel de edición (se llena al elegir un ejercicio) -->
+                    <StackPanel x:Name="panelCamposEditar" Visibility="Collapsed">
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Nueva Categoría:"
+                                           FontSize="13"
+                                           FontWeight="Bold"
+                                           Foreground="#222222"
+                                           Margin="0,0,0,6"/>
+                                <ComboBox x:Name="cmbCategoriaEditar"
+                                          Height="34"
+                                          FontSize="13"
+                                          VerticalContentAlignment="Center">
+                                    <ComboBoxItem Content="Pecho"/>
+                                    <ComboBoxItem Content="Pierna"/>
+                                    <ComboBoxItem Content="Espalda"/>
+                                    <ComboBoxItem Content="Brazo"/>
+                                    <ComboBoxItem Content="Hombro"/>
+                                    <ComboBoxItem Content="Abdomen"/>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Nuevo Nombre:"
+                                           FontSize="13"
+                                           FontWeight="Bold"
+                                           Foreground="#222222"
+                                           Margin="0,0,0,6"/>
+                                <TextBox x:Name="txtNombreEditar"
+                                         Height="34"
+                                         Padding="10,6"
+                                         FontSize="13"
+                                         VerticalContentAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Video actual + reemplazar eliminando el viejo -->
+                        <TextBlock Text="Video actual y reemplazo:"
+                                   FontSize="13"
+                                   FontWeight="Bold"
+                                   Foreground="#222222"
+                                   Margin="0,0,0,6"/>
+
+                        <Border Background="#FFFFFF"
+                                BorderBrush="#BFDBFE"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="12"
+                                Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock FontSize="13" Foreground="#374151" Margin="0,0,0,8">
+                                    <Run Text="Video guardado: " FontWeight="Bold"/>
+                                    <Run x:Name="runVideoActual" Text="ninguno.mp4"/>
+                                </TextBlock>
+
+                                <DockPanel>
+                                    <Button x:Name="btnReemplazarVideo"
+                                            Content="Subir Nuevo Video (elimina el viejo)"
+                                            Click="BtnReemplazarVideo_Click"
+                                            DockPanel.Dock="Left"
+                                            Background="#E59A4C"
+                                            Foreground="#FFFFFF"
+                                            FontWeight="Bold"
+                                            FontSize="12"
+                                            Padding="14,6"
+                                            BorderThickness="0"
+                                            Cursor="Hand"/>
+
+                                    <TextBlock x:Name="lblVideoReemplazo"
+                                               Text="Sin cambio de video"
+                                               VerticalAlignment="Center"
+                                               Margin="12,0,0,0"
+                                               FontSize="12"
+                                               Foreground="#6B7280"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Descripción editable -->
+                        <TextBlock Text="Descripción:"
+                                   FontSize="13"
+                                   FontWeight="Bold"
+                                   Foreground="#222222"
+                                   Margin="0,0,0,6"/>
+                        <TextBox x:Name="txtDescripcionEditar"
+                                 Height="74"
+                                 Padding="10,8"
+                                 FontSize="13"
+                                 TextWrapping="Wrap"
+                                 AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Background="#FFFFFF"
+                                 BorderBrush="#BFDBFE"
+                                 Margin="0,0,0,18"/>
+
+                        <!-- Botón Guardar Cambios -->
+                        <Button x:Name="btnGuardarCambios"
+                                Content="Guardar Cambios del Ejercicio"
+                                Click="BtnGuardarCambios_Click"
+                                Height="38"
+                                Background="#004EC2"
+                                Foreground="#FFFFFF"
+                                FontSize="13"
+                                FontWeight="Bold"
+                                BorderThickness="0"
+                                Cursor="Hand"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

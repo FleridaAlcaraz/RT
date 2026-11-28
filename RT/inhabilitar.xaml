@@ -1,0 +1,137 @@
+﻿<UserControl x:Class="RT.inhabilitar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <Grid>
+        <!-- 1. Tarjeta azul de búsqueda -->
+        <StackPanel x:Name="panelBuscarCliente"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Margin="16">
+            <Border Background="#004EC2"
+                    CornerRadius="18"
+                    Padding="32,24"
+                    MinWidth="460">
+                <StackPanel HorizontalAlignment="Center" Width="360">
+                    <TextBlock Text="¿Qué cliente deseas inhabilitar de las instalaciones?"
+                               Foreground="#FFFFFF"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               TextAlignment="Center"
+                               Margin="0,0,0,16"/>
+
+                    <TextBox x:Name="txtBuscarCliente"
+                             Height="36"
+                             Padding="10,6"
+                             FontSize="13"
+                             Background="#FFFFFF"
+                             Foreground="#222222"
+                             Text="Ingresa nombre o ID del cliente..."/>
+
+                    <Button x:Name="btnBuscar"
+                            Content="Buscar"
+                            Width="96"
+                            Height="34"
+                            Margin="0,16,0,0"
+                            Background="#E59A4C"
+                            Foreground="#FFFFFF"
+                            FontWeight="Bold"
+                            BorderThickness="0"
+                            Cursor="Hand" Click="btnBuscar_Click"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- tarjeta de Detalles del Cliente a Inhabilitar -->
+        <Grid x:Name="panelModalInhabilitar"
+              Background="#66000000"
+              Visibility="Collapsed">
+            <Border Background="#FFFFFF"
+                    CornerRadius="12"
+                    Padding="24,20"
+                    Width="560"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel>
+                    <!-- Encabezado y botón cerrar (X) -->
+                    <DockPanel LastChildFill="False" Margin="0,0,0,6">
+                        <TextBlock Text="Detalles del Cliente a Inhabilitar"
+                                   DockPanel.Dock="Left"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="#222222"/>
+
+                        <Button x:Name="btnCerrarModal"
+                                Content="✕"
+                                DockPanel.Dock="Right"
+                                Background="Transparent"
+                                Foreground="#888888"
+                                FontSize="18"
+                                FontWeight="Bold"
+                                BorderThickness="0"
+                                Padding="6,0"
+                                Cursor="Hand"
+                                Click="BtnCerrarModal_Click"/>
+                    </DockPanel>
+
+                    <Separator Background="#9CA3AF" Margin="0,0,0,14"/>
+
+                    <!-- Fila de datos + botón rojo Inhabilitar -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock FontSize="15" Foreground="#222222" Margin="0,0,0,6">
+                                <Run Text="ID Cliente: " FontWeight="Bold"/>
+                                <Run x:Name="runIdCliente" Text="2"/>
+                            </TextBlock>
+
+                            <TextBlock FontSize="15" Foreground="#222222" Margin="0,0,0,6">
+                                <Run Text="Nombre: " FontWeight="Bold"/>
+                                <Run x:Name="runNombre" Text="Alejandra Lopez Medina"/>
+                            </TextBlock>
+
+                            <TextBlock FontSize="15" Foreground="#222222" Margin="0,0,0,6">
+                                <Run Text="Edad: " FontWeight="Bold"/>
+                                <Run x:Name="runEdad" Text="24 años"/>
+                            </TextBlock>
+
+                            <TextBlock FontSize="15" Foreground="#222222" Margin="0,0,0,6">
+                                <Run Text="Teléfono: " FontWeight="Bold"/>
+                                <Run x:Name="runTelefono" Text="6688112233"/>
+                            </TextBlock>
+
+                            <TextBlock FontSize="15" Foreground="#222222" Margin="0,0,0,6">
+                                <Run Text="Contacto de Emergencia: " FontWeight="Bold"/>
+                                <Run x:Name="runEmergencia" Text="Mamá - 6681111111"/>
+                            </TextBlock>
+
+                            <TextBlock FontSize="15" Foreground="#222222">
+                                <Run Text="Tutor Legal: " FontWeight="Bold"/>
+                                <Run x:Name="runTutor" Text="N/A"/>
+                            </TextBlock>
+                        </StackPanel>
+
+                        <Button x:Name="btnConfirmarInhabilitar"
+                                Grid.Column="1"
+                                Content="Inhabilitar"
+                                VerticalAlignment="Top"
+                                Margin="16,4,0,0"
+                                Padding="18,9"
+                                Background="#D9534F"
+                                Foreground="#FFFFFF"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Click="BtnConfirmarInhabilitar_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

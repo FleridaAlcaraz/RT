@@ -1,0 +1,188 @@
+﻿<UserControl x:Class="RT.ListaNegra"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <Grid>
+        <!-- Lista de clientes en la lista negra -->
+        <StackPanel Margin="20">
+            <Border Background="#F3F4F6"
+                    BorderBrush="#E5E7EB"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="12"
+                    Margin="0,0,0,18">
+                <TextBlock Text="LISTA NEGRA DE RT GYM"
+                           FontSize="17"
+                           FontWeight="Bold"
+                           Foreground="#111827"
+                           TextAlignment="Center"/>
+            </Border>
+
+            <Border Background="#FFFFFF"
+                    BorderBrush="#D1D5DB"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="0">
+                <StackPanel>
+                    <!-- Encabezados de la tabla -->
+                    <Grid Background="#E5E7EB" Margin="10,10,10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="180"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="ID" FontWeight="Bold" FontSize="12" Foreground="#1F2937" Padding="12,10"/>
+                        <TextBlock Grid.Column="1" Text="NOMBRE" FontWeight="Bold" FontSize="12" Foreground="#1F2937" Padding="12,10"/>
+                        <TextBlock Grid.Column="2" Text="TELÉFONO" FontWeight="Bold" FontSize="12" Foreground="#1F2937" Padding="12,10"/>
+                        <TextBlock Grid.Column="3" Text="FECHA DE INGRESO" FontWeight="Bold" FontSize="12" Foreground="#1F2937" Padding="12,10"/>
+                    </Grid>
+
+                    <!-- Filas dinamicas -->
+                    <ItemsControl x:Name="icListaNegra" Margin="10,0,10,10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#E5E7EB" BorderThickness="0,0,0,1" Padding="0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="180"/>
+                                            <ColumnDefinition Width="180"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Id}"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="13"
+                                                   Foreground="#222222"
+                                                   Padding="12,6"/>
+
+                                        <!-- Nombre del cliente el cual abre el modal -->
+                                        <Button Grid.Column="1"
+                                                Tag="{Binding Indice}"
+                                                Click="NombreCliente_Click"
+                                                HorizontalAlignment="Left"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Padding="12,6"
+                                                Cursor="Hand">
+                                            <TextBlock Text="{Binding Nombre}"
+                                                       FontSize="13"
+                                                       Foreground="#0B5ED7"
+                                                       TextDecorations="Underline"/>
+                                        </Button>
+
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Telefono}"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="13"
+                                                   Foreground="#222222"
+                                                   Padding="12,6"/>
+
+                                        <TextBlock Grid.Column="3"
+                                                   Text="{Binding FechaIngreso}"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="13"
+                                                   Foreground="#222222"
+                                                   Padding="12,6"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Panel modal detalles del reporte -->
+        <Grid x:Name="panelModalReporte"
+              Background="#66000000"
+              Visibility="Collapsed">
+            <Border Background="#FFFFFF"
+                    CornerRadius="14"
+                    Padding="26,22"
+                    Width="560"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel>
+                    <!-- Encabezado + boton cerrar  -->
+                    <DockPanel LastChildFill="False" Margin="0,0,0,6">
+                        <TextBlock Text="Detalles del Reporte"
+                                   DockPanel.Dock="Left"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="#222222"/>
+
+                        <Button x:Name="btnCerrarReporte"
+                                Content="✕"
+                                DockPanel.Dock="Right"
+                                Background="Transparent"
+                                Foreground="#888888"
+                                FontSize="18"
+                                FontWeight="Bold"
+                                BorderThickness="0"
+                                Padding="6,0"
+                                Cursor="Hand"
+                                Click="BtnCerrarReporte_Click"/>
+                    </DockPanel>
+
+                    <Separator Background="#9CA3AF" Margin="0,0,0,14"/>
+
+                    <!-- Cliente y Fecha de Bloqueo -->
+                    <TextBlock FontSize="15" Foreground="#222222" Margin="0,0,0,6">
+                        <Run Text="Cliente: " FontWeight="Bold"/>
+                        <Run x:Name="runClienteReporte" Text=""/>
+                    </TextBlock>
+
+                    <TextBlock FontSize="15" Foreground="#222222" Margin="0,0,0,14">
+                        <Run Text="Fecha de Bloqueo: " FontWeight="Bold"/>
+                        <Run x:Name="runFechaBloqueo" Text=""/>
+                    </TextBlock>
+
+                    <!-- Motivo del Reporte -->
+                    <TextBlock Text="Motivo del Reporte:"
+                               FontSize="15"
+                               FontWeight="Bold"
+                               Foreground="#D9534F"
+                               Margin="0,0,0,6"/>
+
+                    <Border Background="#FDECEC"
+                            BorderBrush="#D9534F"
+                            BorderThickness="3,0,0,0"
+                            CornerRadius="4"
+                            Padding="12,10"
+                            Margin="0,0,0,14">
+                        <TextBlock x:Name="txtMotivoReporte"
+                                   Text=""
+                                   FontSize="13"
+                                   Foreground="#374151"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+
+                    <!-- Pruebas Adjuntas -->
+                    <TextBlock Text="Pruebas Adjuntas:"
+                               FontSize="15"
+                               FontWeight="Bold"
+                               Foreground="#222222"
+                               Margin="0,0,0,6"/>
+
+                    <Border Background="#F3F4F6"
+                            BorderBrush="#D1D5DB"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="12,10">
+                        <TextBlock x:Name="txtPruebasAdjuntas"
+                                   Text=""
+                                   FontSize="13"
+                                   FontStyle="Italic"
+                                   Foreground="#6B7280"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
