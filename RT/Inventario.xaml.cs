@@ -1,23 +1,63 @@
-﻿using System.Collections.Generic;
+﻿using Microsoft.Data.SqlClient;
+using System;                                  
+using System.Collections.Generic;
+using System.Data;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Media.Animation;
 
 namespace RT
 {
     public partial class Inventario : UserControl
     {
-        // datos de ejemplo
-        string[] ids = { "001", "002", "003" };
-        string[] nombres = { "Agua Purificada 1L", "Electrolit", "Proteina Whey" };
-        double[] precios = { 20.00, 35.00, 800.00 };
-        int[] existencias = { 50, 20, 8 };
 
+        string conexion = "Server=localhost\\SQLEXPRESS;Database=rt;Integrated Security=true;TrustServerCertificate=true;";
+        string query = "Select id_producto, nombre, stock, precio from Producto";
+
+        // AGREGADO: estas variables se usaban pero no estaban declaradas
+        List<string> ids = new List<string>();
+        List<string> nombres = new List<string>();
+        List<double> precios = new List<double>();
+        List<int> existencias = new List<int>();
         int indice = -1;
+
+  
+        public void CargarDatos()
+        {
+            ids.Clear();
+            nombres.Clear();
+            precios.Clear();
+            existencias.Clear();
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(conexion))
+                {
+                    con.Open();
+                    SqlCommand cmd = new SqlCommand(query, con);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            ids.Add(reader["id_producto"].ToString());
+                            nombres.Add(reader["nombre"].ToString());
+                            existencias.Add(Convert.ToInt32(reader["stock"]));
+                            precios.Add(Convert.ToDouble(reader["precio"]));
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al cargar los datos: " + ex.Message);
+            }
+        }
 
         public Inventario()
         {
             InitializeComponent();
+            CargarDatos();      
             CargarTabla();
         }
 
@@ -25,7 +65,7 @@ namespace RT
         {
             List<FilaProducto> lista = new List<FilaProducto>();
             // ense;amos toda la lista en la tabla
-            for (int i = 0; i < ids.Length; i++)
+            for (int i = 0; i < ids.Count; i++)   
             {
                 FilaProducto fila = new FilaProducto();
                 fila.Indice = i;
@@ -62,7 +102,38 @@ namespace RT
                 MessageBox.Show("Selecciona primero un producto de la tabla.");
                 return;
             }
+
+            // AGREGADO: validacion de los datos capturados
+            if (string.IsNullOrWhiteSpace(txtNombre.Text) ||
+                !double.TryParse(txtPrecio.Text, out double precio) ||
+                !int.TryParse(txtExistencia.Text, out int stock))
+            {
+                MessageBox.Show("Revisa los datos: el nombre no puede ir vacio, el precio y la existencia deben ser numeros.");
+                return;
+            }
+
             // actualicen aca todo
+            try
+            {
+                using (SqlConnection con = new SqlConnection(conexion))
+                {
+                    con.Open();
+                    SqlCommand cmd = new SqlCommand(
+                        "Update Producto set nombre = @nombre, stock = @stock, precio = @precio where id_producto = @id", con);
+                    cmd.Parameters.AddWithValue("@nombre", txtNombre.Text);
+                    cmd.Parameters.AddWithValue("@stock", stock);
+                    cmd.Parameters.AddWithValue("@precio", precio);
+                    cmd.Parameters.AddWithValue("@id", txtId.Text);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al guardar: " + ex.Message);
+                return;
+            }
+
+            CargarDatos();   
             CargarTabla();
             MessageBox.Show("Cambios guardados.");
         }

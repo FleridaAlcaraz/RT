@@ -1,15 +1,19 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using System;
+using System.Collections.Generic;   
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Animation;
 
 namespace RT
 {
     public partial class Ingreso : UserControl
     {
-        // Datos de ejemplo solo para que vean lo bonito que se ve muejej
-        //ACA METER LO DE LA BASE DE DATOS
-        string[] productos = { "Agua 1L", "Power 1L", "Barra de proteína" };
-        double[] precios = { 12.00, 25.00, 35.00 };
+        string conexion = "Server=localhost\\SQLEXPRESS;Database=rt;Integrated Security=true;TrustServerCertificate=true;";
+
+        List<int> idsProducto = new List<int>();
+        List<string> productos = new List<string>();
+        List<double> precios = new List<double>();
         double precioActual = 12.00;
         int cantidadActual = 1;
 
@@ -19,6 +23,42 @@ namespace RT
             // esto es dise;o, para la cosa esta al momento de inicializarse con la fecha
             dpFechaPago.SelectedDate = DateTime.Today;
             lblFechaInsumo.Text = DateTime.Today.ToString("d/MM/yyyy");
+            CargarProductos();   // AGREGADO
+        }
+
+        
+        private void CargarProductos()
+        {
+            idsProducto.Clear();
+            productos.Clear();
+            precios.Clear();
+            try
+            {
+                using (SqlConnection con = new SqlConnection(conexion))
+                {
+                    con.Open();
+                    SqlCommand cmd = new SqlCommand("Select id_producto, nombre, precio from Producto order by nombre", con);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            idsProducto.Add(Convert.ToInt32(reader["id_producto"]));
+                            productos.Add(reader["nombre"].ToString());
+                            precios.Add(Convert.ToDouble(reader["precio"]));
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al cargar los productos: " + ex.Message);
+                return;
+            }
+
+            
+            cmbProductoInsumo.Items.Clear();
+            foreach (string p in productos) cmbProductoInsumo.Items.Add(p);
+            if (productos.Count > 0) cmbProductoInsumo.SelectedIndex = 0;
         }
 
         // EJEM, no se mueve, dise;o
@@ -53,7 +93,7 @@ namespace RT
             if (lblProductoTabla == null) return;
 
             int idx = cmbProductoInsumo.SelectedIndex;
-            if (idx >= 0 && idx < productos.Length)
+            if (idx >= 0 && idx < productos.Count)   
             {
                 lblProductoTabla.Text = productos[idx];
                 precioActual = precios[idx];
@@ -105,7 +145,183 @@ namespace RT
         private void BtnRegistrarIngreso_Click(object sender, RoutedEventArgs e)
         {
             // actualicen aca todo (guardar ingreso y actualizar datos del cliente en BD)
+            try
+            {
+                switch (cmbTipoIngreso.SelectedIndex)
+                {
+                    case 0:
+                        if (!RegistrarMembresia()) return;
+                        break;
+                    case 1:
+                        if (!RegistrarInsumo()) return;
+                        break;
+                    default:
+                        MessageBox.Show("Este tipo de ingreso todavia no tiene tabla en la base de datos.");
+                        return;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al registrar el ingreso: " + ex.Message);
+                return;
+            }
+
             MessageBox.Show("Ingreso registrado con éxito.");
+        }
+
+        private bool RegistrarMembresia()
+        {
+            if (!int.TryParse(txtIdClientePago.Text, out int idCliente))
+            {
+                MessageBox.Show("Escribe un ID de cliente valido.");
+                return false;
+            }
+            if (!decimal.TryParse(txtMontoMembresia.Text, out decimal monto) || monto <= 0)
+            {
+                MessageBox.Show("Escribe un monto valido.");
+                return false;
+            }
+            if (dpFechaPago.SelectedDate == null)
+            {
+                MessageBox.Show("Elige la fecha de pago.");
+                return false;
+            }
+
+            string tipo = ((ComboBoxItem)cmbTipoMembresia.SelectedItem).Content.ToString();        
+            string metodo = ((ComboBoxItem)cmbMetodoMembresia.SelectedItem).Content.ToString();    
+            DateTime inicio = dpFechaPago.SelectedDate.Value;
+            DateTime vence = CalcularVencimiento(tipo, inicio);
+
+            using (SqlConnection con = new SqlConnection(conexion))
+            {
+                con.Open();
+                using (SqlTransaction tx = con.BeginTransaction())
+                {
+                    try
+                    {
+                        // el cliente debe existir
+                        SqlCommand existe = new SqlCommand("Select count(*) from Cliente where id_cliente = @c", con, tx);
+                        existe.Parameters.AddWithValue("@c", idCliente);
+                        if ((int)existe.ExecuteScalar() == 0)
+                        {
+                            tx.Rollback();
+                            MessageBox.Show("No existe un cliente con ese ID.");
+                            return false;
+                        }
+
+                        int idMembresia = SiguienteId(con, tx, "Membresia", "id_membresia");
+                        SqlCommand mem = new SqlCommand(
+                            "Insert into Membresia (id_membresia, fechaInicio, fechaVencimiento, tipo, estado, monto, id_cliente) " +
+                            "values (@id, @ini, @ven, @tipo, 'Activa', @monto, @cli)", con, tx);
+                        mem.Parameters.AddWithValue("@id", idMembresia);
+                        mem.Parameters.AddWithValue("@ini", inicio);
+                        mem.Parameters.AddWithValue("@ven", vence);
+                        mem.Parameters.AddWithValue("@tipo", tipo);
+                        mem.Parameters.AddWithValue("@monto", monto);
+                        mem.Parameters.AddWithValue("@cli", idCliente);
+                        mem.ExecuteNonQuery();
+
+                        int idPago = SiguienteId(con, tx, "Pago", "id_pago");
+                        SqlCommand pago = new SqlCommand(
+                            "Insert into Pago (id_pago, monto, tipoCuota, fecha, [plan], id_cliente) " +
+                            "values (@id, @monto, @cuota, @fecha, @plan, @cli)", con, tx);
+                        pago.Parameters.AddWithValue("@id", idPago);
+                        pago.Parameters.AddWithValue("@monto", monto);
+                        pago.Parameters.AddWithValue("@cuota", metodo);   // Efectivo / Transferencia
+                        pago.Parameters.AddWithValue("@fecha", inicio);
+                        pago.Parameters.AddWithValue("@plan", tipo);
+                        pago.Parameters.AddWithValue("@cli", idCliente);
+                        pago.ExecuteNonQuery();
+
+                        SqlCommand cli = new SqlCommand(
+                            "Update Cliente set estadoMembresia = 'Activa', ultimoAcceso = GETDATE() where id_cliente = @cli", con, tx);
+                        cli.Parameters.AddWithValue("@cli", idCliente);
+                        cli.ExecuteNonQuery();
+
+                        tx.Commit();
+                    }
+                    catch
+                    {
+                        tx.Rollback();
+                        throw;
+                    }
+                }
+            }
+            return true;
+        }
+
+        private bool RegistrarInsumo()
+        {
+            int idx = cmbProductoInsumo.SelectedIndex;
+            if (idx < 0 || idx >= idsProducto.Count)
+            {
+                MessageBox.Show("Selecciona un producto.");
+                return false;
+            }
+
+            int idProducto = idsProducto[idx];
+            decimal subtotal = (decimal)precioActual * cantidadActual;
+
+            using (SqlConnection con = new SqlConnection(conexion))
+            {
+                con.Open();
+                using (SqlTransaction tx = con.BeginTransaction())
+                {
+                    try
+                    {
+                        // descuenta stock solo si alcanza
+                        SqlCommand stock = new SqlCommand(
+                            "Update Producto set stock = stock - @cant where id_producto = @prod and stock >= @cant", con, tx);
+                        stock.Parameters.AddWithValue("@cant", cantidadActual);
+                        stock.Parameters.AddWithValue("@prod", idProducto);
+                        if (stock.ExecuteNonQuery() == 0)
+                        {
+                            tx.Rollback();
+                            MessageBox.Show("No hay suficiente stock de " + productos[idx] + ".");
+                            return false;
+                        }
+
+                        int idVenta = SiguienteId(con, tx, "Venta", "id_venta");
+                        SqlCommand venta = new SqlCommand(
+                            "Insert into Venta (id_venta, fecha, total, id_cliente) values (@id, GETDATE(), @total, NULL)", con, tx);
+                        venta.Parameters.AddWithValue("@id", idVenta);
+                        venta.Parameters.AddWithValue("@total", subtotal);
+                        venta.ExecuteNonQuery();
+
+                        SqlCommand det = new SqlCommand(
+                            "Insert into VentaDetalle (cantidad, subtotal, id_venta, id_producto) values (@cant, @sub, @venta, @prod)", con, tx);
+                        det.Parameters.AddWithValue("@cant", cantidadActual);
+                        det.Parameters.AddWithValue("@sub", subtotal);
+                        det.Parameters.AddWithValue("@venta", idVenta);
+                        det.Parameters.AddWithValue("@prod", idProducto);
+                        det.ExecuteNonQuery();
+
+                        tx.Commit();
+                    }
+                    catch
+                    {
+                        tx.Rollback();
+                        throw;
+                    }
+                }
+            }
+
+            txtCantidadInsumo.Text = "1";  
+            return true;
+        }
+
+        private int SiguienteId(SqlConnection con, SqlTransaction tx, string tabla, string columna)
+        {
+            SqlCommand cmd = new SqlCommand(
+                "Select isnull(max(" + columna + "), 0) + 1 from " + tabla + " with (updlock, holdlock)", con, tx);
+            return Convert.ToInt32(cmd.ExecuteScalar());
+        }
+
+        private DateTime CalcularVencimiento(string tipo, DateTime inicio)
+        {
+            if (tipo == "Día") return inicio.AddDays(1);
+            if (tipo == "Semana") return inicio.AddDays(7);
+            return inicio.AddMonths(1);   
         }
     }
 }
