@@ -21,6 +21,9 @@ namespace RT
         {
             InitializeComponent();
         }
+
+        public static string conexion { get; set; } = "Server=localhost\\SQLEXPRESS;Database=rt;Integrated Security=true;TrustServerCertificate=true;";
+
         private void MenuOpcion_Click(object sender, RoutedEventArgs e)
         {
             Button boton = (Button)sender;

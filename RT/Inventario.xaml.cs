@@ -11,8 +11,6 @@ namespace RT
 {
     public partial class Inventario : UserControl
     {
-
-        string conexion = "Server=localhost\\SQLEXPRESS;Database=rt;Integrated Security=true;TrustServerCertificate=true;";
         string query = "Select id_producto, nombre, stock, precio from Producto";
 
         // AGREGADO: estas variables se usaban pero no estaban declaradas
@@ -32,7 +30,7 @@ namespace RT
 
             try
             {
-                using (SqlConnection con = new SqlConnection(conexion))
+                using (SqlConnection con = new SqlConnection(inicio.conexion))
                 {
                     con.Open();
                     SqlCommand cmd = new SqlCommand(query, con);
@@ -115,7 +113,7 @@ namespace RT
             // actualicen aca todo
             try
             {
-                using (SqlConnection con = new SqlConnection(conexion))
+                using (SqlConnection con = new SqlConnection(inicio.conexion))
                 {
                     con.Open();
                     SqlCommand cmd = new SqlCommand(

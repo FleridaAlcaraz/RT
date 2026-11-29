@@ -9,8 +9,6 @@ namespace RT
 {
     public partial class Ingreso : UserControl
     {
-        string conexion = "Server=localhost\\SQLEXPRESS;Database=rt;Integrated Security=true;TrustServerCertificate=true;";
-
         List<int> idsProducto = new List<int>();
         List<string> productos = new List<string>();
         List<double> precios = new List<double>();
@@ -34,7 +32,7 @@ namespace RT
             precios.Clear();
             try
             {
-                using (SqlConnection con = new SqlConnection(conexion))
+                using (SqlConnection con = new SqlConnection(inicio.conexion))
                 {
                     con.Open();
                     SqlCommand cmd = new SqlCommand("Select id_producto, nombre, precio from Producto order by nombre", con);
@@ -189,10 +187,10 @@ namespace RT
 
             string tipo = ((ComboBoxItem)cmbTipoMembresia.SelectedItem).Content.ToString();        
             string metodo = ((ComboBoxItem)cmbMetodoMembresia.SelectedItem).Content.ToString();    
-            DateTime inicio = dpFechaPago.SelectedDate.Value;
-            DateTime vence = CalcularVencimiento(tipo, inicio);
+            DateTime ini = dpFechaPago.SelectedDate.Value;
+            DateTime vence = CalcularVencimiento(tipo, ini);
 
-            using (SqlConnection con = new SqlConnection(conexion))
+            using (SqlConnection con = new SqlConnection())
             {
                 con.Open();
                 using (SqlTransaction tx = con.BeginTransaction())
@@ -214,7 +212,7 @@ namespace RT
                             "Insert into Membresia (id_membresia, fechaInicio, fechaVencimiento, tipo, estado, monto, id_cliente) " +
                             "values (@id, @ini, @ven, @tipo, 'Activa', @monto, @cli)", con, tx);
                         mem.Parameters.AddWithValue("@id", idMembresia);
-                        mem.Parameters.AddWithValue("@ini", inicio);
+                        mem.Parameters.AddWithValue("@ini", ini);
                         mem.Parameters.AddWithValue("@ven", vence);
                         mem.Parameters.AddWithValue("@tipo", tipo);
                         mem.Parameters.AddWithValue("@monto", monto);
@@ -228,7 +226,7 @@ namespace RT
                         pago.Parameters.AddWithValue("@id", idPago);
                         pago.Parameters.AddWithValue("@monto", monto);
                         pago.Parameters.AddWithValue("@cuota", metodo);   // Efectivo / Transferencia
-                        pago.Parameters.AddWithValue("@fecha", inicio);
+                        pago.Parameters.AddWithValue("@fecha", ini);
                         pago.Parameters.AddWithValue("@plan", tipo);
                         pago.Parameters.AddWithValue("@cli", idCliente);
                         pago.ExecuteNonQuery();
@@ -262,7 +260,7 @@ namespace RT
             int idProducto = idsProducto[idx];
             decimal subtotal = (decimal)precioActual * cantidadActual;
 
-            using (SqlConnection con = new SqlConnection(conexion))
+            using (SqlConnection con = new SqlConnection(inicio.conexion))
             {
                 con.Open();
                 using (SqlTransaction tx = con.BeginTransaction())
@@ -317,11 +315,11 @@ namespace RT
             return Convert.ToInt32(cmd.ExecuteScalar());
         }
 
-        private DateTime CalcularVencimiento(string tipo, DateTime inicio)
+        private DateTime CalcularVencimiento(string tipo, DateTime inic)
         {
-            if (tipo == "Día") return inicio.AddDays(1);
-            if (tipo == "Semana") return inicio.AddDays(7);
-            return inicio.AddMonths(1);   
+            if (tipo == "Día") return inic.AddDays(1);
+            if (tipo == "Semana") return inic.AddDays(7);
+            return inic.AddMonths(1);   
         }
     }
 }
