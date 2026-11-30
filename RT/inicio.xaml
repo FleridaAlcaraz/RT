@@ -149,7 +149,7 @@
                        VerticalAlignment="Top"
                        IsHitTestVisible="False" Margin="0,175,0,0" Grid.RowSpan="3"/>
 
-                <ContentControl x:Name="ContenedorVistas" Grid.RowSpan="3"/>
+                <ContentControl x:Name="ContenedorVistas" Grid.RowSpan="3" />
             </Grid>
         </Grid>
     </Grid>

@@ -24,6 +24,8 @@ namespace RT
                     Id = 1,
                     NombreCompleto = "Alejandra Lopez Medina",
                     Telefono = "6688112233",
+                    Edad = 24,
+                    Tutor = "N/A",
                     TipoMembresia = "Mes",
                     FechaInicio = DateTime.Today.AddDays(-10),
                     DatosBiometricos = "Peso: 62 kg | Estatura: 1.65 m | IMC: 22.8",
@@ -34,13 +36,14 @@ namespace RT
                     Id = 2,
                     NombreCompleto = "Jesus Rodriguez Quiros",
                     Telefono = "6684455667",
+                    Edad = 16,
+                    Tutor = "Carlos Rodriguez",
                     TipoMembresia = "Semana",
                     FechaInicio = DateTime.Today.AddDays(-8),
                     DatosBiometricos = "Peso: 78 kg | Estatura: 1.76 m | IMC: 25.2",
                     DetallesRutina = "Rutina Fuerza / Hipertrofia - 5 días a la semana"
                 }
             };
-
             dgResultados.ItemsSource = clientes;
         }
 
@@ -48,6 +51,18 @@ namespace RT
         {
             // actualicen aca todo si la búsqueda se hace directo en BD
             Filtrar();
+        }
+        private void BtnAnadir_Cliente(object sender, RoutedEventArgs e)
+        {
+            Window ventanaPadre = Window.GetWindow(this);
+            if (ventanaPadre != null)
+            {
+                ContentControl contenedor = ventanaPadre.FindName("ContenedorVistas") as ContentControl;
+                if (contenedor != null)
+                {
+                    contenedor.Content = new AnadirCliente();
+                }
+            }
         }
 
         // NO LE MUEVAN, HACE QUE SI LE DES ENTER TAMBIEN SE ACTUALICE
@@ -101,14 +116,31 @@ namespace RT
                     MessageBoxImage.Information);
             }
         }
+
+        private void BtnMandarListaNegra_Click(object sender, RoutedEventArgs e)
+        {
+            Button btn = (Button)sender;
+            if (btn.Tag == null) return;
+
+            ClienteBusqueda cliente = (ClienteBusqueda)btn.Tag;
+            //Metan los datos que van aca en la lista negra, es solo un ejemplo
+            MessageBox.Show(
+                "Cliente marcado para Lista Negra:\n" +
+                "ID: " + cliente.Id + "\n" +
+                "Nombre: " + cliente.NombreCompleto + "\n" +
+                "Edad: " + cliente.Edad + " | Tutor: " + cliente.Tutor
+            );
+        }
     }
 
     // no le muevam, es la estructura para el vistazo
     public class ClienteBusqueda
     {
         public int Id { get; set; }
+        public int Edad { get; set; }
         public string NombreCompleto { get; set; } = string.Empty;
         public string Telefono { get; set; } = string.Empty;
+        public string Tutor { get; set; } = string.Empty;
         public string TipoMembresia { get; set; } = "Mes";
         public DateTime FechaInicio { get; set; }
         public string DatosBiometricos { get; set; } = string.Empty;

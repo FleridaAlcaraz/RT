@@ -27,7 +27,6 @@ namespace RT
         private void MenuOpcion_Click(object sender, RoutedEventArgs e)
         {
             Button boton = (Button)sender;
-
             if (boton.Name == "btnBuscar")
             {
                 ContenedorVistas.Content = new buscar();

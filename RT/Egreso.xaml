@@ -10,9 +10,9 @@
                 CornerRadius="14"
                 Padding="20"
                 Width="440"
+                MinHeight="452"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Margin="20">
+                VerticalAlignment="Center">
             <StackPanel>
                 <!-- Título -->
                 <TextBlock Text="Añadir egreso:"
@@ -21,12 +21,35 @@
                            Foreground="#111827"
                            Margin="0,0,0,14"/>
 
-                <!-- Monto y Tipo egreso -->
+                <!-- Nombre, Monto y Tipo de egreso -->
                 <Border BorderBrush="#D1D5DB"
                         BorderThickness="1"
                         CornerRadius="8"
                         Margin="0,0,0,18">
                     <StackPanel>
+                        <!-- Encabezado Nombre -->
+                        <Border Background="#F3F4F6"
+                                BorderBrush="#D1D5DB"
+                                BorderThickness="0,0,0,1"
+                                Padding="12,8">
+                            <TextBlock Text="Nombre"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="#374151"/>
+                        </Border>
+
+                        <!-- Campo de texto para Nombre -->
+                        <Border BorderBrush="#D1D5DB"
+                                BorderThickness="0,0,0,1"
+                                Padding="12,10">
+                            <TextBox x:Name="txtNombreEgreso"
+                                     FontSize="15"
+                                     Foreground="#374151"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     VerticalContentAlignment="Center"/>
+                        </Border>
+
                         <!-- Encabezado Monto -->
                         <Border Background="#F3F4F6"
                                 BorderBrush="#D1D5DB"
@@ -66,12 +89,12 @@
                             </Grid>
                         </Border>
 
-                        <!-- Encabezado Tipo egreso -->
+                        <!-- Encabezado Tipo de egreso -->
                         <Border Background="#F3F4F6"
                                 BorderBrush="#D1D5DB"
                                 BorderThickness="0,0,0,1"
                                 Padding="12,8">
-                            <TextBlock Text="Tipo egreso"
+                            <TextBlock Text="Tipo de egreso"
                                        FontSize="13"
                                        FontWeight="SemiBold"
                                        Foreground="#374151"/>
@@ -111,7 +134,7 @@
                 <Button x:Name="btnRegistrarEgreso"
                         Content="Registrar Egreso"
                         Click="BtnRegistrarEgreso_Click"
-                        Height="44"
+                        Height="39"
                         Background="#D9534F"
                         Foreground="#FFFFFF"
                         FontSize="15"

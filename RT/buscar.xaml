@@ -33,16 +33,30 @@
                          Foreground="#222222"
                          KeyDown="TxtBusqueda_KeyDown"/>
 
-                <Button Content="Buscar"
-                        Width="92"
-                        Height="32"
-                        Margin="0,14,0,0"
-                        Background="#E59A4C"
-                        Foreground="#FFFFFF"
-                        FontWeight="Bold"
-                        BorderThickness="0"
-                        Cursor="Hand"
-                        Click="BtnBuscar_Click"/>
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Margin="0,14,0,0">
+                    <Button Content="Buscar"
+                            Width="110"
+                            Height="32"
+                            Margin="0,0,10,0"
+                            Background="#E59A4C"
+                            Foreground="#FFFFFF"
+                            FontWeight="Bold"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="BtnBuscar_Click"/>
+
+                    <Button Content="Añadir cliente"
+                            Width="110"
+                            Height="32"
+                            Background="#FF55C33B"
+                            Foreground="#FFFFFF"
+                            FontWeight="Bold"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="BtnAnadir_Cliente"/>
+                </StackPanel>
             </StackPanel>
         </Border>
 
@@ -68,7 +82,7 @@
                     <DataGridTextColumn Header="MEMBRESÍA" Binding="{Binding TipoMembresia}" Width="120"/>
                     <DataGridTextColumn Header="FECHA INICIO" Binding="{Binding FechaInicio, StringFormat=d/MM/yyyy}" Width="130"/>
                     <DataGridTextColumn Header="DÍAS VIGENTES" Binding="{Binding DiasVigentes}" Width="130"/>
-
+                    
                     <DataGridTextColumn Header="ESTADO" Binding="{Binding EstadoMembresia}" Width="140">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
@@ -82,6 +96,25 @@
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
+                    <DataGridTextColumn Header="EDAD" Binding="{Binding Edad}" Width="80"/>
+                    <DataGridTextColumn Header="TUTOR" Binding="{Binding Tutor}" Width="150"/>
+
+                    <DataGridTemplateColumn Header="ACCIÓN" Width="125">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="Lista negra"
+                                        Tag="{Binding}"
+                                        Click="BtnMandarListaNegra_Click"
+                                        Background="#DC2626"
+                                        Foreground="#FFFFFF"
+                                        FontWeight="Bold"
+                                        FontSize="11"
+                                        Padding="8,4"
+                                        BorderThickness="0"
+                                        Cursor="Hand"/> 
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
