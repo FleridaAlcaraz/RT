@@ -1,5 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
-using System;                                  
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Windows;
@@ -11,16 +11,15 @@ namespace RT
 {
     public partial class Inventario : UserControl
     {
-        string query = "Select id_producto, nombre, stock, precio from Producto";
+        string query = "Select id_producto, nombre, stock, precio from Producto order by id_producto";
 
-        // AGREGADO: estas variables se usaban pero no estaban declaradas
         List<string> ids = new List<string>();
         List<string> nombres = new List<string>();
         List<double> precios = new List<double>();
         List<int> existencias = new List<int>();
         int indice = -1;
 
-  
+
         public void CargarDatos()
         {
             ids.Clear();
@@ -55,7 +54,7 @@ namespace RT
         public Inventario()
         {
             InitializeComponent();
-            CargarDatos();      
+            CargarDatos();
             CargarTabla();
         }
 
@@ -63,7 +62,7 @@ namespace RT
         {
             List<FilaProducto> lista = new List<FilaProducto>();
             // ense;amos toda la lista en la tabla
-            for (int i = 0; i < ids.Count; i++)   
+            for (int i = 0; i < ids.Count; i++)
             {
                 FilaProducto fila = new FilaProducto();
                 fila.Indice = i;
@@ -101,7 +100,7 @@ namespace RT
                 return;
             }
 
-            // AGREGADO: validacion de los datos capturados
+            // validacion de los datos capturados
             if (string.IsNullOrWhiteSpace(txtNombre.Text) ||
                 !double.TryParse(txtPrecio.Text, out double precio) ||
                 !int.TryParse(txtExistencia.Text, out int stock))
@@ -121,8 +120,14 @@ namespace RT
                     cmd.Parameters.AddWithValue("@nombre", txtNombre.Text);
                     cmd.Parameters.AddWithValue("@stock", stock);
                     cmd.Parameters.AddWithValue("@precio", precio);
-                    cmd.Parameters.AddWithValue("@id", txtId.Text);
-                    cmd.ExecuteNonQuery();
+                    // usamos el id del producto seleccionado, no el del cuadro de texto,
+                    // para no modificar otra fila si alguien edita el ID
+                    cmd.Parameters.AddWithValue("@id", Convert.ToInt32(ids[indice]));
+                    if (cmd.ExecuteNonQuery() == 0)
+                    {
+                        MessageBox.Show("No se encontro el producto en la base de datos.");
+                        return;
+                    }
                 }
             }
             catch (Exception ex)
@@ -131,8 +136,10 @@ namespace RT
                 return;
             }
 
-            CargarDatos();   
+            // se vuelve a leer la BD y se actualiza
+            CargarDatos();
             CargarTabla();
+            if (indice >= ids.Count) indice = -1;
             MessageBox.Show("Cambios guardados.");
         }
     }

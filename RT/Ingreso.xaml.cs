@@ -1,6 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using System;
-using System.Collections.Generic;   
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Animation;
@@ -24,7 +24,7 @@ namespace RT
             CargarProductos();   // AGREGADO
         }
 
-        
+
         private void CargarProductos()
         {
             idsProducto.Clear();
@@ -53,7 +53,7 @@ namespace RT
                 return;
             }
 
-            
+
             cmbProductoInsumo.Items.Clear();
             foreach (string p in productos) cmbProductoInsumo.Items.Add(p);
             if (productos.Count > 0) cmbProductoInsumo.SelectedIndex = 0;
@@ -91,7 +91,7 @@ namespace RT
             if (lblProductoTabla == null) return;
 
             int idx = cmbProductoInsumo.SelectedIndex;
-            if (idx >= 0 && idx < productos.Count)   
+            if (idx >= 0 && idx < productos.Count)
             {
                 lblProductoTabla.Text = productos[idx];
                 precioActual = precios[idx];
@@ -185,12 +185,12 @@ namespace RT
                 return false;
             }
 
-            string tipo = ((ComboBoxItem)cmbTipoMembresia.SelectedItem).Content.ToString();        
-            string metodo = ((ComboBoxItem)cmbMetodoMembresia.SelectedItem).Content.ToString();    
+            string tipo = ((ComboBoxItem)cmbTipoMembresia.SelectedItem).Content.ToString();
+            string metodo = ((ComboBoxItem)cmbMetodoMembresia.SelectedItem).Content.ToString();
             DateTime ini = dpFechaPago.SelectedDate.Value;
             DateTime vence = CalcularVencimiento(tipo, ini);
 
-            using (SqlConnection con = new SqlConnection())
+            using (SqlConnection con = new SqlConnection(inicio.conexion))
             {
                 con.Open();
                 using (SqlTransaction tx = con.BeginTransaction())
@@ -230,6 +230,9 @@ namespace RT
                         pago.Parameters.AddWithValue("@plan", tipo);
                         pago.Parameters.AddWithValue("@cli", idCliente);
                         pago.ExecuteNonQuery();
+
+                        // NUEVO: la tabla Ingresos enlaza la membresia y el pago
+                        InsertarIngreso(con, tx, ini, monto, idMembresia, idPago, null);
 
                         SqlCommand cli = new SqlCommand(
                             "Update Cliente set estadoMembresia = 'Activa', ultimoAcceso = GETDATE() where id_cliente = @cli", con, tx);
@@ -294,6 +297,9 @@ namespace RT
                         det.Parameters.AddWithValue("@prod", idProducto);
                         det.ExecuteNonQuery();
 
+                        // NUEVO: la tabla Ingresos enlaza la venta
+                        InsertarIngreso(con, tx, DateTime.Now, subtotal, null, null, idVenta);
+
                         tx.Commit();
                     }
                     catch
@@ -304,8 +310,26 @@ namespace RT
                 }
             }
 
-            txtCantidadInsumo.Text = "1";  
+            txtCantidadInsumo.Text = "1";
             return true;
+        }
+
+        // NUEVO: inserta en Ingresos. Los FK que no aplican van como NULL
+        // (el DEFAULT 0 de la tabla romperia la llave foranea).
+        private void InsertarIngreso(SqlConnection con, SqlTransaction tx, DateTime fecha, decimal monto,
+                                     int? idMembresia, int? idPago, int? idVenta)
+        {
+            int idIngreso = SiguienteId(con, tx, "Ingresos", "id_ingreso");
+            SqlCommand cmd = new SqlCommand(
+                "Insert into Ingresos (id_ingreso, fecha, monto, id_membresia, id_pago, id_venta) " +
+                "values (@id, @fecha, @monto, @mem, @pago, @venta)", con, tx);
+            cmd.Parameters.AddWithValue("@id", idIngreso);
+            cmd.Parameters.AddWithValue("@fecha", fecha);
+            cmd.Parameters.AddWithValue("@monto", monto);
+            cmd.Parameters.AddWithValue("@mem", (object?)idMembresia ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@pago", (object?)idPago ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@venta", (object?)idVenta ?? DBNull.Value);
+            cmd.ExecuteNonQuery();
         }
 
         private int SiguienteId(SqlConnection con, SqlTransaction tx, string tabla, string columna)
@@ -319,7 +343,7 @@ namespace RT
         {
             if (tipo == "Día") return inic.AddDays(1);
             if (tipo == "Semana") return inic.AddDays(7);
-            return inic.AddMonths(1);   
+            return inic.AddMonths(1);
         }
     }
 }
