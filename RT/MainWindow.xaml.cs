@@ -36,5 +36,23 @@ namespace RT
             }
       
         }
+
+        private void pwdIdPass_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (pwdIdPass.Password == "1234")
+                {
+                    inicio panelWindow = new inicio();
+                    panelWindow.Show();
+                    this.Hide();
+                }
+                else
+                {
+                    MessageBox.Show("Usuario o contraseña incorrectos");
+                    return;
+                }
+            }
+        }
     }
 }

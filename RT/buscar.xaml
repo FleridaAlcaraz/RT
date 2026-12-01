@@ -3,120 +3,219 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="Transparent">
 
-    <Grid Margin="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="18"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Grid>
+        <Grid Margin="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="18"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-        <!-- Es la parte del formulario de búsqueda -->
-        <Border Grid.Row="0"
-                Background="#004EC2"
-                CornerRadius="18"
-                Padding="28,22"
-                HorizontalAlignment="Center"
-                MinWidth="460">
-            <StackPanel HorizontalAlignment="Center" Width="360">
-                <TextBlock Text="¿Deseas buscar un cliente en específico?"
-                           Foreground="#FFFFFF"
-                           FontSize="16"
-                           FontWeight="SemiBold"
-                           TextAlignment="Center"
-                           Margin="0,0,0,14"/>
+            <!-- Es la parte del formulario de búsqueda -->
+            <Border Grid.Row="0"
+                    Background="#004EC2"
+                    CornerRadius="18"
+                    Padding="28,22"
+                    HorizontalAlignment="Center"
+                    MinWidth="460">
+                <StackPanel HorizontalAlignment="Center" Width="360">
+                    <TextBlock Text="¿Deseas buscar un cliente en específico?"
+                               Foreground="#FFFFFF"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               TextAlignment="Center"
+                               Margin="0,0,0,14"/>
 
-                <TextBox x:Name="txtBusqueda"
-                         Height="34"
-                         Padding="10,6"
-                         FontSize="13"
-                         Background="#FFFFFF"
-                         Foreground="#222222"
-                         KeyDown="TxtBusqueda_KeyDown"/>
+                    <TextBox x:Name="txtBusqueda"
+                             Height="34"
+                             Padding="10,6"
+                             FontSize="13"
+                             Background="#FFFFFF"
+                             Foreground="#222222"
+                             KeyDown="TxtBusqueda_KeyDown"/>
 
-                <StackPanel Orientation="Horizontal"
-                            HorizontalAlignment="Center"
-                            Margin="0,14,0,0">
-                    <Button Content="Buscar"
-                            Width="110"
-                            Height="32"
-                            Margin="0,0,10,0"
-                            Background="#E59A4C"
-                            Foreground="#FFFFFF"
-                            FontWeight="Bold"
-                            BorderThickness="0"
-                            Cursor="Hand"
-                            Click="BtnBuscar_Click"/>
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                Margin="0,14,0,0">
+                        <Button Content="Buscar"
+                                Width="110"
+                                Height="32"
+                                Margin="0,0,10,0"
+                                Background="#E59A4C"
+                                Foreground="#FFFFFF"
+                                FontWeight="Bold"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Click="BtnBuscar_Click"/>
 
-                    <Button Content="Añadir cliente"
-                            Width="110"
-                            Height="32"
-                            Background="#FF55C33B"
-                            Foreground="#FFFFFF"
-                            FontWeight="Bold"
-                            BorderThickness="0"
-                            Cursor="Hand"
-                            Click="BtnAnadir_Cliente"/>
+                        <Button Content="Añadir cliente"
+                                Width="110"
+                                Height="32"
+                                Background="#FF55C33B"
+                                Foreground="#FFFFFF"
+                                FontWeight="Bold"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Click="BtnAnadir_Cliente"/>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
-        </Border>
+            </Border>
 
-        <!-- La tablita esta -->
-        <Border x:Name="panelResultados"
-                Grid.Row="2"
-                Background="#FFFFFF"
-                BorderBrush="#CCCCCC"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="4"
-                Visibility="Visible">
-            <DataGrid x:Name="dgResultados"
-                      AutoGenerateColumns="False"
-                      IsReadOnly="True"
-                      SelectionMode="Single"
-                      RowHeight="40"
-                      MouseDoubleClick="DgResultados_MouseDoubleClick">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80"/>
-                    <DataGridTextColumn Header="NOMBRE COMPLETO" Binding="{Binding NombreCompleto}" Width="*"/>
-                    <DataGridTextColumn Header="TEL" Binding="{Binding Telefono}" Width="140"/>
-                    <DataGridTextColumn Header="MEMBRESÍA" Binding="{Binding TipoMembresia}" Width="120"/>
-                    <DataGridTextColumn Header="FECHA INICIO" Binding="{Binding FechaInicio, StringFormat=d/MM/yyyy}" Width="130"/>
-                    <DataGridTextColumn Header="DÍAS VIGENTES" Binding="{Binding DiasVigentes}" Width="130"/>
-                    
-                    <DataGridTextColumn Header="ESTADO" Binding="{Binding EstadoMembresia}" Width="140">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="FontWeight" Value="Bold"/>
-                                <Setter Property="Foreground" Value="#DC2626"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding EsVigente}" Value="True">
-                                        <Setter Property="Foreground" Value="#16A34A"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-                    <DataGridTextColumn Header="EDAD" Binding="{Binding Edad}" Width="80"/>
-                    <DataGridTextColumn Header="TUTOR" Binding="{Binding Tutor}" Width="150"/>
+            <!-- La tablita esta -->
+            <Border x:Name="panelResultados"
+                    Grid.Row="2"
+                    Background="#FFFFFF"
+                    BorderBrush="#CCCCCC"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="4"
+                    Visibility="Visible">
+                <DataGrid x:Name="dgResultados"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          RowHeight="40"
+                          MouseDoubleClick="DgResultados_MouseDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80"/>
+                        <DataGridTextColumn Header="NOMBRE COMPLETO" Binding="{Binding NombreCompleto}" Width="*"/>
+                        <DataGridTextColumn Header="TEL" Binding="{Binding Telefono}" Width="140"/>
+                        <DataGridTextColumn Header="MEMBRESÍA" Binding="{Binding TipoMembresia}" Width="120"/>
+                        <DataGridTextColumn Header="FECHA INICIO" Binding="{Binding FechaInicio, StringFormat=d/MM/yyyy}" Width="130"/>
+                        <DataGridTextColumn Header="DÍAS VIGENTES" Binding="{Binding DiasVigentes}" Width="130"/>
 
-                    <DataGridTemplateColumn Header="ACCIÓN" Width="125">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Button Content="Lista negra"
-                                        Tag="{Binding}"
-                                        Click="BtnMandarListaNegra_Click"
-                                        Background="#DC2626"
-                                        Foreground="#FFFFFF"
-                                        FontWeight="Bold"
-                                        FontSize="11"
-                                        Padding="8,4"
-                                        BorderThickness="0"
-                                        Cursor="Hand"/> 
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                </DataGrid.Columns>
-            </DataGrid>
+                        <DataGridTextColumn Header="ESTADO" Binding="{Binding EstadoMembresia}" Width="140">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="Foreground" Value="#DC2626"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding EsVigente}" Value="True">
+                                            <Setter Property="Foreground" Value="#16A34A"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="EDAD" Binding="{Binding Edad}" Width="80"/>
+                        <DataGridTextColumn Header="TUTOR" Binding="{Binding Tutor}" Width="150"/>
+
+                        <DataGridTemplateColumn Header="ACCIÓN" Width="125">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Lista negra"
+                                            Tag="{Binding}"
+                                            Click="BtnNuevoListaNegra"
+                                            Background="#DC2626"
+                                            Foreground="#FFFFFF"
+                                            FontWeight="Bold"
+                                            FontSize="11"
+                                            Padding="8,4"
+                                            BorderThickness="0"
+                                            Cursor="Hand"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+
+        <!-- Modal para registrar en lista negra (fuera de panelResultados) -->
+        <Border x:Name="panelModalListaNegra"
+                Background="#80000000"
+                Visibility="Collapsed">
+            <Border Background="#FFFFFF"
+                    BorderBrush="#DC2626"
+                    BorderThickness="2"
+                    CornerRadius="12"
+                    Padding="22"
+                    Width="460"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Añadir Cliente a Lista Negra"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               Foreground="#DC2626"
+                               Margin="0,0,0,4"/>
+
+                    <TextBlock x:Name="lblClienteSeleccionadoLN"
+                               Text="Cliente: -"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="#111827"
+                               Margin="0,0,0,12"/>
+
+                    <!-- Fecha de ingreso -->
+                    <TextBlock Text="Fecha en que fue ingresado:" FontSize="12" FontWeight="Bold" Foreground="#222222" Margin="0,0,0,4"/>
+                    <DatePicker x:Name="dpFechaIngresoLN" Height="34" FontSize="13" Margin="0,0,0,10"/>
+
+                    <!-- Motivo del reporte -->
+                    <TextBlock Text="Motivo del reporte (descripción del porqué):" FontSize="12" FontWeight="Bold" Foreground="#222222" Margin="0,0,0,4"/>
+                    <TextBox x:Name="txtMotivoLN"
+                             Height="65"
+                             Padding="8,6"
+                             FontSize="13"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             Margin="0,0,0,10"/>
+
+                    <!-- Pruebas adjuntas -->
+                    <TextBlock Text="Pruebas adjuntas:" FontSize="12" FontWeight="Bold" Foreground="#222222" Margin="0,0,0,4"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Seleccionar archivo"
+                                Click="BtnAdjuntarPrueba_Click"
+                                Padding="12,6"
+                                Background="#4B5563"
+                                Foreground="#FFFFFF"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                BorderThickness="0"
+                                Cursor="Hand"/>
+                        <TextBlock x:Name="lblArchivoPruebaLN"
+                                   Text="Ningún archivo adjunto"
+                                   FontSize="12"
+                                   Foreground="#6B7280"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0"/>
+                    </StackPanel>
+
+                    <!-- Descripción de las pruebas -->
+                    <TextBlock Text="Descripción de las pruebas:" FontSize="12" FontWeight="Bold" Foreground="#222222" Margin="0,0,0,4"/>
+                    <TextBox x:Name="txtDescripcionPruebasLN"
+                             Height="55"
+                             Padding="8,6"
+                             FontSize="13"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             Margin="0,0,0,16"/>
+
+                    <!-- Botones Cancelar y Confirmar -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Cancelar"
+                                Click="BtnCerrarModalLN_Click"
+                                Width="100"
+                                Height="34"
+                                Margin="0,0,10,0"
+                                Background="#9CA3AF"
+                                Foreground="#FFFFFF"
+                                FontWeight="Bold"
+                                BorderThickness="0"
+                                Cursor="Hand"/>
+
+                        <Button Content="Guardar en Lista Negra"
+                                Click="BtnConfirmarListaNegra_Click"
+                                Width="165"
+                                Height="34"
+                                Background="#DC2626"
+                                Foreground="#FFFFFF"
+                                FontWeight="Bold"
+                                BorderThickness="0"
+                                Cursor="Hand"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </Border>
     </Grid>
 </UserControl>

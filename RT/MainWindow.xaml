@@ -144,7 +144,8 @@
                         <Grid Margin="0,0,0,22">
                             <PasswordBox x:Name="pwdIdPass"
                                          Style="{StaticResource CampoLoginStyle}"
-                                         Padding="12,0,40,0"/>
+                                         Padding="12,0,40,0"
+                                         KeyDown="pwdIdPass_KeyDown"/>
                             <TextBlock Text="🔒"
                                        FontSize="16"
                                        Foreground="#004EC2"

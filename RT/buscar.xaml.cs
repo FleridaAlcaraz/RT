@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Microsoft.Win32;
 
 namespace RT
 {
@@ -51,6 +52,69 @@ namespace RT
         {
             // actualicen aca todo si la búsqueda se hace directo en BD
             Filtrar();
+        }
+        ClienteBusqueda clienteParaListaNegra = null;
+        string archivoPruebaAdjunto = "";
+
+        private void BtnNuevoListaNegra(object sender, RoutedEventArgs e)
+        {
+            if (dgResultados.SelectedItem == null)
+            {
+                MessageBox.Show("Selecciona primero un cliente de la tabla.");
+                return;
+            }
+
+            // Solo esta linea de abajo, abre lo que es el modal de lista negra, los demás datos se llenan en el modal
+            clienteParaListaNegra = (ClienteBusqueda)dgResultados.SelectedItem;
+            lblClienteSeleccionadoLN.Text = "Cliente: " + clienteParaListaNegra.NombreCompleto + " (ID: " + clienteParaListaNegra.Id + ")";
+            dpFechaIngresoLN.SelectedDate = DateTime.Today;
+            txtMotivoLN.Text = "";
+            txtDescripcionPruebasLN.Text = "";
+            archivoPruebaAdjunto = "";
+            lblArchivoPruebaLN.Text = "Ningún archivo adjunto";
+
+            panelModalListaNegra.Visibility = Visibility.Visible;
+        }
+
+        // No mover, es para adjuntar un archivo de prueba al reporte de lista negra
+        private void BtnAdjuntarPrueba_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog dialogo = new OpenFileDialog();
+            dialogo.Filter = "Todos los archivos (*.*)|*.*";
+
+            if (dialogo.ShowDialog() == true)
+            {
+                archivoPruebaAdjunto = System.IO.Path.GetFileName(dialogo.FileName);
+                lblArchivoPruebaLN.Text = archivoPruebaAdjunto;
+            }
+        }
+
+        private void BtnConfirmarListaNegra_Click(object sender, RoutedEventArgs e)
+        {
+            if (txtMotivoLN.Text.Trim() == "")
+            {
+                MessageBox.Show("Escribe el motivo del reporte.");
+                return;
+            }
+
+            string fechaIngreso = DateTime.Today.ToString("dd/MM/yyyy");
+            if (dpFechaIngresoLN.SelectedDate.HasValue)
+            {
+                fechaIngreso = dpFechaIngresoLN.SelectedDate.Value.ToString("dd/MM/yyyy");
+            }
+
+            string motivo = txtMotivoLN.Text.Trim();
+            string descPruebas = txtDescripcionPruebasLN.Text.Trim();
+
+            // actualicen aca todo para moverle a la bd
+            MessageBox.Show("Cliente enviado a Lista Negra.");
+            panelModalListaNegra.Visibility = Visibility.Collapsed;
+        }
+
+        //  Cierra el modal de lista negra 
+        private void BtnCerrarModalLN_Click(object sender, RoutedEventArgs e)
+        {
+            panelModalListaNegra.Visibility = Visibility.Collapsed;
         }
         private void BtnAnadir_Cliente(object sender, RoutedEventArgs e)
         {
