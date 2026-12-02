@@ -210,15 +210,16 @@ namespace RT
                             return false;
                         }
 
+                        // solo bloquea si tiene una membresía aún vigente (el estado no se actualiza solo al vencer)
                         SqlCommand tieneMembresia = new SqlCommand(
-                        "Select count(*) from Membresia where id_cliente = @c and (estado = 'Activa' or fechaVencimiento >= @ini)",
+                        "Select count(*) from Membresia where id_cliente = @c and fechaVencimiento >= @ini",
                         con, tx);
                         tieneMembresia.Parameters.AddWithValue("@c", idCliente);
                         tieneMembresia.Parameters.AddWithValue("@ini", ini);
                         if ((int)tieneMembresia.ExecuteScalar() > 0)
                         {
                             tx.Rollback();
-                            MessageBox.Show("El cliente ya tiene una membresía registrada/activa.");
+                            MessageBox.Show("El cliente ya tiene una membresía vigente.");
                             return false;
                         }
 
