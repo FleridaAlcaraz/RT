@@ -23,7 +23,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- Formulario principal -->
+          
             <Border Background="#FFFFFF"
                     BorderBrush="#CCCCCC"
                     BorderThickness="1"
@@ -31,7 +31,7 @@
                     Padding="22">
                 <StackPanel>
 
-                    <!-- Nombre completo, Teléfono y Edad -->
+              
                     <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.4*"/>
@@ -57,7 +57,6 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Campo exclusivo para menores de 18 años -->
                     <Border x:Name="panelMenorEdad"
                             Background="#EFF6FF"
                             BorderBrush="#93C5FD"
@@ -81,7 +80,7 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Tipo de membresía, Fecha de inicio y Contacto de emergencia -->
+                  
                     <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -111,7 +110,7 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Datos biométricos (Peso, Estatura, IMC) -->
+                   
                     <TextBlock Text="Datos biométricos:" FontSize="13" FontWeight="Bold" Foreground="#111111" Margin="0,4,0,8"/>
 
                     <Grid Margin="0,0,0,14">
@@ -139,9 +138,8 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Observaciones -->
-                    <TextBlock Text="Notas / observaciones:" FontSize="12" FontWeight="Bold" Foreground="#222222" Margin="0,0,0,5"/>
-                    <TextBox x:Name="txtNotas" Height="64" Padding="10,6" FontSize="13" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,18"/>
+                   
+                    
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button x:Name="btnLimpiar"
                                 Content="Limpiar"
