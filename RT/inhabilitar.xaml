@@ -27,7 +27,6 @@
          FontSize="13"
          Background="#FFFFFF"
          Foreground="#222222"
-         Text="Ingresa nombre o ID del cliente..."
          GotFocus="TxtBuscarCliente_GotFocus"
          LostFocus="TxtBuscarCliente_LostFocus"/>
                     <Button x:Name="btnBuscar"

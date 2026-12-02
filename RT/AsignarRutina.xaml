@@ -28,7 +28,7 @@
                              FontSize="13"
                              Background="#FFFFFF"
                              Foreground="#222222"
-                             Text="Ingresa nombre o ID del cliente..."/>
+                             Text=""/>
 
                     <Button x:Name="btnBuscarCliente"
                             Content="Buscar Cliente"

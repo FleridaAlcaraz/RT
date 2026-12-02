@@ -62,46 +62,113 @@
             </Border>
 
             <!-- La tablita esta -->
+            <!-- La tablita esta -->
             <Border x:Name="panelResultados"
-                    Grid.Row="2"
-                    Background="#FFFFFF"
-                    BorderBrush="#CCCCCC"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="4"
-                    Visibility="Visible">
+        Grid.Row="2"
+        Background="#FFFFFF"
+        BorderBrush="#D1D5DB"
+        BorderThickness="1"
+        CornerRadius="8"
+        Padding="10"
+        Visibility="Visible">
                 <DataGrid x:Name="dgResultados"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          SelectionMode="Single"
-                          RowHeight="40"
-                          MouseDoubleClick="DgResultados_MouseDoubleClick">
-                    
+              AutoGenerateColumns="False"
+              IsReadOnly="True"
+              SelectionMode="Single"
+              RowHeight="42"
+              Background="#FFFFFF"
+              BorderThickness="0"
+              GridLinesVisibility="Horizontal"
+              HorizontalGridLinesBrush="#E5E7EB"
+              HeadersVisibility="Column"
+              MouseDoubleClick="DgResultados_MouseDoubleClick">
+
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#E5E7EB"/>
+                            <Setter Property="Foreground" Value="#1F2937"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter Property="FontSize" Value="12"/>
+                            <Setter Property="Padding" Value="10,10"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Foreground" Value="#222222"/>
+                            <Setter Property="FontSize" Value="13"/>
+                            <Setter Property="Padding" Value="10,6"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridCell">
+                                        <Border Padding="{TemplateBinding Padding}"
+                                    Background="{TemplateBinding Background}"
+                                    SnapsToDevicePixels="True">
+                                            <ContentPresenter VerticalAlignment="Center"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#F3F4F6"/>
+                                    <Setter Property="Foreground" Value="#111827"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.CellStyle>
+
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="" Width="100">
+                        <DataGridTemplateColumn Header="" Width="60">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Button Content="✏️"
-                                            Tag="{Binding}"
-                                            Click="BtnModificar_Cliente"
-                                            Background="#004EC2"
-                                            Foreground="#FFFFFF"
-                                            FontWeight="Bold"
-                                            FontSize="11"
-                                            Padding="8,4"
-                                            BorderThickness="0"
-                                            Cursor="Hand"/>
+                                Tag="{Binding}"
+                                Click="BtnModificar_Cliente"
+                                Background="#004EC2"
+                                Foreground="#FFFFFF"
+                                FontWeight="Bold"
+                                FontSize="11"
+                                Padding="8,4"
+                                BorderThickness="0"
+                                Cursor="Hand"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="22"/>
-                        <DataGridTextColumn Header="NOMBRE COMPLETO" Binding="{Binding NombreCompleto}" Width="*"/>
-                        <DataGridTextColumn Header="TEL" Binding="{Binding Telefono}" Width="100"/>
-                        <DataGridTextColumn Header="MEMBRESÍA" Binding="{Binding TipoMembresia}" Width="100"/>
-                        <DataGridTextColumn Header="FECHA INICIO" Binding="{Binding FechaInicio, StringFormat=d/MM/yyyy}" Width="100"/>
-                        <DataGridTextColumn Header="DÍAS VIGENTES" Binding="{Binding DiasVigentes}" Width="100"/>
 
-                        <DataGridTextColumn Header="ESTADO" Binding="{Binding EstadoMembresia}" Width="100">
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="55"/>
+
+                        <DataGridTemplateColumn Header="NOMBRE COMPLETO" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Tag="{Binding}"
+                                Click="BtnModificar_Cliente"
+                                HorizontalAlignment="Left"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                Cursor="Hand">
+                                        <TextBlock Text="{Binding NombreCompleto}"
+                                       FontSize="13"
+                                       Foreground="#0B5ED7"
+                                       TextDecorations="Underline"
+                                       TextTrimming="CharacterEllipsis"/>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="TEL" Binding="{Binding Telefono}" Width="115"/>
+                        <DataGridTextColumn Header="MEMBRESÍA" Binding="{Binding TipoMembresia}" Width="115"/>
+                        <DataGridTextColumn Header="FECHA INICIO" Binding="{Binding FechaInicio, StringFormat=d/MM/yyyy}" Width="110"/>
+                        <DataGridTextColumn Header="DÍAS VIGENTES" Binding="{Binding DiasVigentes}" Width="115"/>
+
+                        <DataGridTextColumn Header="ESTADO" Binding="{Binding EstadoMembresia}" Width="105">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="FontWeight" Value="Bold"/>
@@ -114,22 +181,23 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="EDAD" Binding="{Binding Edad}" Width="50"/>
-                        <DataGridTextColumn Header="TUTOR" Binding="{Binding Tutor}" Width="80"/>
 
-                        <DataGridTemplateColumn Header="ACCIÓN" Width="100">
+                        <DataGridTextColumn Header="EDAD" Binding="{Binding Edad}" Width="60"/>
+                        <DataGridTextColumn Header="TUTOR" Binding="{Binding Tutor}" Width="95"/>
+
+                        <DataGridTemplateColumn Header="ACCIÓN" Width="105">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Button Content="Lista negra"
-                                            Tag="{Binding}"
-                                            Click="BtnNuevoListaNegra"
-                                            Background="#DC2626"
-                                            Foreground="#FFFFFF"
-                                            FontWeight="Bold"
-                                            FontSize="11"
-                                            Padding="8,4"
-                                            BorderThickness="0"
-                                            Cursor="Hand"/>
+                                Tag="{Binding}"
+                                Click="BtnNuevoListaNegra"
+                                Background="#DC2626"
+                                Foreground="#FFFFFF"
+                                FontWeight="Bold"
+                                FontSize="11"
+                                Padding="8,4"
+                                BorderThickness="0"
+                                Cursor="Hand"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
