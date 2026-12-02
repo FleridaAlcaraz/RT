@@ -169,8 +169,8 @@ namespace RT
                     double gananciaNeta = sumaIngresos - sumaEgresos;
 
                     lblGananciaNeta.Text = gananciaNeta < 0
-                        ? $"GANANCIA NETA: -{Math.Abs(gananciaNeta):C} MXN"
-                        : $"GANANCIA NETA: {gananciaNeta:C} MXN";
+                        ? $"SALDO NETO: -{Math.Abs(gananciaNeta):C} MXN"
+                        : $"SALDO NETO: {gananciaNeta:C} MXN";
 
                     // MessageBox.Show($"Ingresos: {sumaIngresos} | Egresos: {sumaEgresos} | Neto: {gananciaNeta}");
                     
@@ -246,8 +246,8 @@ namespace RT
                         col.Item().AlignRight().Text($"TOTAL DE EGRESOS: {_ultimaSumaEgresos:C} MXN").Bold();
 
                         string textoGananciaPdf = gananciaNeta < 0
-                            ? $"GANANCIA NETA: -{Math.Abs(gananciaNeta):C} MXN"
-                            : $"GANANCIA NETA: {gananciaNeta:C} MXN";
+                            ? $"SALDO NETO: -{Math.Abs(gananciaNeta):C} MXN"
+                            : $"SALDO NETO: {gananciaNeta:C} MXN";
 
                         col.Item().PaddingTop(6).Text(textoGananciaPdf).FontSize(13).Bold();
                     });
