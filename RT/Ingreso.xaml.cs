@@ -210,6 +210,18 @@ namespace RT
                             return false;
                         }
 
+                        SqlCommand tieneMembresia = new SqlCommand(
+                        "Select count(*) from Membresia where id_cliente = @c and (estado = 'Activa' or fechaVencimiento >= @ini)",
+                        con, tx);
+                        tieneMembresia.Parameters.AddWithValue("@c", idCliente);
+                        tieneMembresia.Parameters.AddWithValue("@ini", ini);
+                        if ((int)tieneMembresia.ExecuteScalar() > 0)
+                        {
+                            tx.Rollback();
+                            MessageBox.Show("El cliente ya tiene una membresía registrada/activa.");
+                            return false;
+                        }
+
                         int idMembresia = SiguienteId(con, tx, "Membresia", "id_membresia");
                         SqlCommand mem = new SqlCommand(
                             "Insert into Membresia (id_membresia, fechaInicio, fechaVencimiento, tipo, estado, monto, id_cliente) " +
