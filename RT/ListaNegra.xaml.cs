@@ -119,11 +119,6 @@ namespace RT
             panelModalReporte.Visibility = Visibility.Visible;
         }
 
-        private void BtnEliminarListaNegra_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
-
         private void BtnCerrarReporte_Click(object sender, RoutedEventArgs e)
         {
             panelModalReporte.Visibility = Visibility.Collapsed;
