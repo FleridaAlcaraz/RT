@@ -112,11 +112,11 @@
                                        FontSize="12"
                                        VerticalAlignment="Center"/>
                         </Border>
-                        <Button x:Name="btnBuscar" Content="Buscar cliente" Background="#B36B00" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
-                        <Button x:Name="btnAsignarRutina" Content="Asignar rutina" Background="#B36B00" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
+                        <Button x:Name="btnBuscar" Content="Buscar Cliente" Background="#B36B00" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
+                        <Button x:Name="btnAsignarRutina" Content="Asignar Rutina" Background="#B36B00" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
                         <Button x:Name="btnInhabilitar" Content="Inhabilitar" Background="#B36B00" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
-                        <Button x:Name="btnListaNegra" Content="lista negra" Background="#B36B00" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
-                        <Button x:Name="btnAgregarEjercicio" Content="Agregar ejercicio" Background="#B36B00" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
+                        <Button x:Name="btnListaNegra" Content="Lista Negra" Background="#B36B00" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
+                        <Button x:Name="btnAgregarEjercicio" Content="Agregar Ejercicio" Background="#B36B00" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
 
                         <Border Style="{StaticResource MenuHeaderStyle}" Margin="0,8,0,3">
                             <TextBlock Text="CONTABILIDAD"

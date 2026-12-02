@@ -190,7 +190,7 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Grid.Column="0" Text="Nombre" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" TextAlignment="Center" Padding="8,8"/>
-                        <TextBlock Grid.Column="1" Text="Método de pago" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" TextAlignment="Center" Padding="8,8"/>
+                        <TextBlock Grid.Column="1" Text="Tipo de pago" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" TextAlignment="Center" Padding="8,8"/>
                         <TextBlock Grid.Column="2" Text="Fecha" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" TextAlignment="Center" Padding="8,8"/>
                         <TextBlock Grid.Column="3" Text="Hora" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" TextAlignment="Center" Padding="8,8"/>
                         <TextBlock Grid.Column="4" Text="Monto" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" TextAlignment="Center" Padding="8,8"/>

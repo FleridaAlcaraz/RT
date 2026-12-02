@@ -22,7 +22,7 @@ namespace RT
             InitializeComponent();
         }
         //public static string conexion { get; set; } = "Server=localhost\\SQLEXPRESS;Database=rt;Integrated Security=true;TrustServerCertificate=true;";
-        public static string conexion { get; set; } = "Server=25.1.122.55,1433;Database=rt;User Id=sa;Password=sqlSA%;TrustServerCertificate=true;";
+        public static string conexion { get; set; } = "Server=25.1.122.55,1433;Database=rt;User Id=sa;Password=sqlSA%; TrustServerCertificate=true;";
 
         private void MenuOpcion_Click(object sender, RoutedEventArgs e)
         {
