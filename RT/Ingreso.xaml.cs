@@ -21,7 +21,7 @@ namespace RT
             // esto es dise;o, para la cosa esta al momento de inicializarse con la fecha
             dpFechaPago.SelectedDate = DateTime.Today;
             lblFechaInsumo.Text = DateTime.Today.ToString("d/MM/yyyy");
-            CargarProductos();   
+            CargarProductos();
         }
 
 
@@ -153,8 +153,11 @@ namespace RT
                     case 1:
                         if (!RegistrarInsumo()) return;
                         break;
+                    case 2:
+                        if (!RegistrarOtro()) return;
+                        break;
                     default:
-                        MessageBox.Show("Este tipo de ingreso todavia no tiene tabla en la base de datos.");
+                        MessageBox.Show("Tipo de ingreso no valido.");
                         return;
                 }
             }
@@ -231,7 +234,7 @@ namespace RT
                         pago.Parameters.AddWithValue("@cli", idCliente);
                         pago.ExecuteNonQuery();
 
-                        
+
                         InsertarIngreso(con, tx, ini, monto, "Membresía " + tipo, idMembresia, idPago, null);
 
                         SqlCommand cli = new SqlCommand(
@@ -314,8 +317,40 @@ namespace RT
             return true;
         }
 
+        // se guarda en Ingresos con nombre "Otros
+        private bool RegistrarOtro()
+        {
+            if (!decimal.TryParse(txtMontoOtro.Text, out decimal monto) || monto <= 0)
+            {
+                MessageBox.Show("Escribe un monto valido.");
+                return false;
+            }
+
+            using (SqlConnection con = new SqlConnection(inicio.conexion))
+            {
+                con.Open();
+                using (SqlTransaction tx = con.BeginTransaction())
+                {
+                    try
+                    {
+                        InsertarIngreso(con, tx, DateTime.Now, monto, "Otros", null, null, null);
+                        tx.Commit();
+                    }
+                    catch
+                    {
+                        tx.Rollback();
+                        throw;
+                    }
+                }
+            }
+
+            txtMontoOtro.Text = "0.00";
+            txtDescripcionOtro.Text = "";
+            return true;
+        }
+
         // Inserta en Ingresos
-        
+
         private void InsertarIngreso(SqlConnection con, SqlTransaction tx, DateTime fecha, decimal monto,
                              string nombre, int? idMembresia, int? idPago, int? idVenta)
         {
