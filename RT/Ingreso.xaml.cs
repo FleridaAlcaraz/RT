@@ -231,8 +231,8 @@ namespace RT
                         pago.Parameters.AddWithValue("@cli", idCliente);
                         pago.ExecuteNonQuery();
 
-                        // NUEVO: la tabla Ingresos enlaza la membresia y el pago
-                        InsertarIngreso(con, tx, ini, monto, idMembresia, idPago, null);
+                        
+                        InsertarIngreso(con, tx, ini, monto, "Membresía " + tipo, idMembresia, idPago, null);
 
                         SqlCommand cli = new SqlCommand(
                             "Update Cliente set estadoMembresia = 'Activa', ultimoAcceso = GETDATE() where id_cliente = @cli", con, tx);
@@ -297,8 +297,8 @@ namespace RT
                         det.Parameters.AddWithValue("@prod", idProducto);
                         det.ExecuteNonQuery();
 
-                        // NUEVO: la tabla Ingresos enlaza la venta
-                        InsertarIngreso(con, tx, DateTime.Now, subtotal, null, null, idVenta);
+                        // La tabla Ingresos enlaza la venta
+                        InsertarIngreso(con, tx, DateTime.Now, subtotal, productos[idx] + " x" + cantidadActual, null, null, idVenta);
 
                         tx.Commit();
                     }
@@ -314,16 +314,17 @@ namespace RT
             return true;
         }
 
-        // NUEVO: inserta en Ingresos. Los FK que no aplican van como NULL
-        // (el DEFAULT 0 de la tabla romperia la llave foranea).
+        // Inserta en Ingresos
+        
         private void InsertarIngreso(SqlConnection con, SqlTransaction tx, DateTime fecha, decimal monto,
-                                     int? idMembresia, int? idPago, int? idVenta)
+                             string nombre, int? idMembresia, int? idPago, int? idVenta)
         {
             int idIngreso = SiguienteId(con, tx, "Ingresos", "id_ingreso");
             SqlCommand cmd = new SqlCommand(
-                "Insert into Ingresos (id_ingreso, fecha, monto, id_membresia, id_pago, id_venta) " +
-                "values (@id, @fecha, @monto, @mem, @pago, @venta)", con, tx);
+                "Insert into Ingresos (id_ingreso, nombre, fecha, monto, id_membresia, id_pago, id_venta) " +
+                "values (@id, @nombre, @fecha, @monto, @mem, @pago, @venta)", con, tx);
             cmd.Parameters.AddWithValue("@id", idIngreso);
+            cmd.Parameters.AddWithValue("@nombre", nombre);
             cmd.Parameters.AddWithValue("@fecha", fecha);
             cmd.Parameters.AddWithValue("@monto", monto);
             cmd.Parameters.AddWithValue("@mem", (object?)idMembresia ?? DBNull.Value);
