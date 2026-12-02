@@ -162,7 +162,7 @@ namespace RT
             txtEstatura.Text = "";
             txtImc.Text = "";
             txtEmergencia.Text = "";
-            txtNotas.Text = "";
+            
         }
 
         private int SiguienteId(SqlConnection con, SqlTransaction tx, string tabla, string columna)
@@ -183,7 +183,7 @@ namespace RT
             txtEstatura.Text = "";
             txtImc.Text = "";
             txtEmergencia.Text = "";
-            txtNotas.Text = "";
+            
         }
     }
 }
