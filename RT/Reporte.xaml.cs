@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Printing;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
-using System.Windows.Media;
 using Microsoft.Data.SqlClient;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 
 namespace RT
 {
@@ -18,11 +18,22 @@ namespace RT
         private double _ultimaSumaEgresos = 0;
         private double _ultimaSumaIngresos = 0;
         private string _ultimoRangoTexto = "";
+        private static bool _licenciaConfigurada = false;
 
         public Reporte()
         {
             InitializeComponent();
+            ConfigurarLicenciaQuestPdf();
             panelResultadoReporte.Visibility = Visibility.Collapsed;
+        }
+
+        private static void ConfigurarLicenciaQuestPdf()
+        {
+            if (!_licenciaConfigurada)
+            {
+                QuestPDF.Settings.License = LicenseType.Community;
+                _licenciaConfigurada = true;
+            }
         }
 
         private void BtnValidarFecha_Click(object sender, RoutedEventArgs e)
@@ -90,7 +101,7 @@ namespace RT
                                     Metodo = reader["tipo"]?.ToString() ?? "",
                                     Fecha = fechaHora.ToString("dd/MM/yyyy"),
                                     Hora = fechaHora.ToString("hh:mm tt", CultureInfo.InvariantCulture),
-                                    MontoTexto = $"$ {monto:0.00} MXN"
+                                    MontoTexto = $"{monto:C} MXN"
                                 };
 
                                 listaEgresos.Add(fila);
@@ -102,9 +113,11 @@ namespace RT
                     List<ColumnasReporte> listaIngresos = new List<ColumnasReporte>();
                     double sumaIngresos = 0;
 
-                    // La tabla Ingresos no tiene columna de método de pago; se clasifica por referencia FK
                     const string sqlIngresos = @"
-                        SELECT nombre, fecha, monto,
+                        SELECT
+                            nombre,
+                            fecha,
+                            monto,
                             CASE
                                 WHEN ISNULL(id_membresia, 0) > 0 THEN 'Membresía'
                                 WHEN ISNULL(id_pago, 0) > 0 THEN 'Pago'
@@ -133,7 +146,7 @@ namespace RT
                                     Metodo = reader["origen"]?.ToString() ?? "",
                                     Fecha = fechaHora.ToString("dd/MM/yyyy"),
                                     Hora = fechaHora.ToString("hh:mm tt", CultureInfo.InvariantCulture),
-                                    MontoTexto = $"$ {monto:0.00} MXN"
+                                    MontoTexto = $"{monto:C} MXN"
                                 };
 
                                 listaIngresos.Add(fila);
@@ -148,13 +161,19 @@ namespace RT
                     _ultimaSumaIngresos = sumaIngresos;
 
                     icEgresos.ItemsSource = listaEgresos;
-                    lblTotalEgresos.Text = $"TOTAL DE EGRESOS: $ {sumaEgresos:0.00} MXN";
+                    lblTotalEgresos.Text = $"TOTAL DE EGRESOS: {sumaEgresos:C} MXN";
 
                     icIngresos.ItemsSource = listaIngresos;
-                    lblTotalIngresos.Text = $"TOTAL DE INGRESOS: $ {sumaIngresos:0.00} MXN";
-
+                    lblTotalIngresos.Text = $"TOTAL DE INGRESOS: {sumaIngresos:C} MXN";
+                    
                     double gananciaNeta = sumaIngresos - sumaEgresos;
-                    lblGananciaNeta.Text = $"GANANCIA NETA: $ {gananciaNeta:0.00} MXN";
+
+                    lblGananciaNeta.Text = gananciaNeta < 0
+                        ? $"GANANCIA NETA: -{Math.Abs(gananciaNeta):C} MXN"
+                        : $"GANANCIA NETA: {gananciaNeta:C} MXN";
+
+                    // MessageBox.Show($"Ingresos: {sumaIngresos} | Egresos: {sumaEgresos} | Neto: {gananciaNeta}");
+                    
                 }
             }
             catch (Exception ex)
@@ -179,10 +198,9 @@ namespace RT
                 string nombreArchivo = $"Reporte_RT_GYM_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
                 string rutaCompletaPdf = Path.Combine(carpetaDescargas, nombreArchivo);
 
-                FlowDocument doc = ConstruirDocumentoReporte();
-                GuardarFlowDocumentComoPdf(doc, rutaCompletaPdf);
+                GenerarPdfConQuestPdf(rutaCompletaPdf);
 
-                MessageBox.Show($"Reporte PDF generado en:\n{rutaCompletaPdf}", "PDF Generado", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show($"Reporte PDF guardado en:\n{rutaCompletaPdf}", "PDF Generado", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
@@ -192,150 +210,97 @@ namespace RT
 
         private static string ObtenerCarpetaDescargas()
         {
-            // Ruta estándar de Descargas del perfil de usuario en Windows
             string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             return Path.Combine(userProfile, "Downloads");
         }
 
-        private FlowDocument ConstruirDocumentoReporte()
+        private void GenerarPdfConQuestPdf(string rutaPdf)
         {
+            ConfigurarLicenciaQuestPdf();
             double gananciaNeta = _ultimaSumaIngresos - _ultimaSumaEgresos;
 
-            FlowDocument doc = new FlowDocument
+            Document.Create(container =>
             {
-                PageWidth = 816,   // ~8.5 in a 96 DPI
-                PageHeight = 1056, // ~11 in a 96 DPI
-                PagePadding = new Thickness(48),
-                FontFamily = new FontFamily("Segoe UI"),
-                FontSize = 12
-            };
+                container.Page(page =>
+                {
+                    page.Size(PageSizes.Letter);
+                    page.Margin(36);
+                    page.DefaultTextStyle(x => x.FontSize(10));
 
-            doc.Blocks.Add(new Paragraph(new Run("REPORTE FINANCIERO - RT GYM"))
-            {
-                FontSize = 18,
-                FontWeight = FontWeights.Bold,
-                Margin = new Thickness(0, 0, 0, 4)
-            });
+                    page.Header().Column(col =>
+                    {
+                        col.Item().Text("REPORTE FINANCIERO - RT GYM").FontSize(16).Bold();
+                        col.Item().Text(_ultimoRangoTexto).FontSize(10).FontColor(Colors.Grey.Darken1);
+                    });
 
-            doc.Blocks.Add(new Paragraph(new Run(_ultimoRangoTexto))
-            {
-                FontSize = 11,
-                Foreground = Brushes.DimGray,
-                Margin = new Thickness(0, 0, 0, 16)
-            });
+                    page.Content().PaddingVertical(12).Column(col =>
+                    {
+                        col.Spacing(14);
 
-            doc.Blocks.Add(CrearTablaSeccion("INGRESOS", _ultimoIngresos));
-            doc.Blocks.Add(new Paragraph(new Run($"TOTAL DE INGRESOS: $ {_ultimaSumaIngresos:0.00} MXN"))
-            {
-                FontWeight = FontWeights.Bold,
-                Margin = new Thickness(0, 6, 0, 18)
-            });
+                        col.Item().Text("INGRESOS").Bold().FontSize(12);
+                        col.Item().Element(c => ComponerTablaQuestPdf(c, _ultimoIngresos));
+                        col.Item().AlignRight().Text($"TOTAL DE INGRESOS: {_ultimaSumaIngresos:C} MXN").Bold();
 
-            doc.Blocks.Add(CrearTablaSeccion("EGRESOS", _ultimoEgresos));
-            doc.Blocks.Add(new Paragraph(new Run($"TOTAL DE EGRESOS: $ {_ultimaSumaEgresos:0.00} MXN"))
-            {
-                FontWeight = FontWeights.Bold,
-                Margin = new Thickness(0, 6, 0, 18)
-            });
+                        col.Item().Text("EGRESOS").Bold().FontSize(12);
+                        col.Item().Element(c => ComponerTablaQuestPdf(c, _ultimoEgresos));
+                        col.Item().AlignRight().Text($"TOTAL DE EGRESOS: {_ultimaSumaEgresos:C} MXN").Bold();
 
-            doc.Blocks.Add(new Paragraph(new Run($"GANANCIA NETA: $ {gananciaNeta:0.00} MXN"))
-            {
-                FontSize = 14,
-                FontWeight = FontWeights.Bold,
-                Margin = new Thickness(0, 8, 0, 0)
-            });
+                        string textoGananciaPdf = gananciaNeta < 0
+                            ? $"GANANCIA NETA: -{Math.Abs(gananciaNeta):C} MXN"
+                            : $"GANANCIA NETA: {gananciaNeta:C} MXN";
 
-            return doc;
+                        col.Item().PaddingTop(6).Text(textoGananciaPdf).FontSize(13).Bold();
+                    });
+
+                    page.Footer().AlignCenter().Text(x =>
+                    {
+                        x.Span("Página ");
+                        x.CurrentPageNumber();
+                        x.Span(" de ");
+                        x.TotalPages();
+                    });
+                });
+            })
+            .GeneratePdf(rutaPdf);
         }
 
-        private static Table CrearTablaSeccion(string titulo, List<ColumnasReporte> filas)
+        private static void ComponerTablaQuestPdf(QuestPDF.Infrastructure.IContainer container, List<ColumnasReporte> filas)
         {
-            Table tabla = new Table
+            container.Table(table =>
             {
-                CellSpacing = 0,
-                BorderBrush = Brushes.Gray,
-                BorderThickness = new Thickness(0.5),
-                Margin = new Thickness(0, 4, 0, 4)
-            };
-
-            string[] headers = { titulo, "Método / Tipo", "Fecha", "Hora", "Monto" };
-            foreach (string _ in headers)
-            {
-                tabla.Columns.Add(new TableColumn());
-            }
-
-            TableRowGroup headerGroup = new TableRowGroup();
-            TableRow headerRow = new TableRow { Background = Brushes.LightGray };
-            foreach (string h in headers)
-            {
-                headerRow.Cells.Add(new TableCell(new Paragraph(new Run(h)) { FontWeight = FontWeights.Bold, Margin = new Thickness(6, 4, 6, 4) }));
-            }
-            headerGroup.Rows.Add(headerRow);
-            tabla.RowGroups.Add(headerGroup);
-
-            TableRowGroup bodyGroup = new TableRowGroup();
-            if (filas.Count == 0)
-            {
-                TableRow emptyRow = new TableRow();
-                TableCell emptyCell = new TableCell(new Paragraph(new Run("Sin registros en el rango seleccionado.")) { FontStyle = FontStyles.Italic, Margin = new Thickness(6, 4, 6, 4) })
+                table.ColumnsDefinition(columns =>
                 {
-                    ColumnSpan = headers.Length
-                };
-                emptyRow.Cells.Add(emptyCell);
-                bodyGroup.Rows.Add(emptyRow);
-            }
-            else
-            {
+                    columns.RelativeColumn(3);
+                    columns.RelativeColumn(1.5f);
+                    columns.ConstantColumn(75);
+                    columns.ConstantColumn(70);
+                    columns.ConstantColumn(95);
+                });
+
+                table.Header(header =>
+                {
+                    header.Cell().Background(Colors.Grey.Lighten2).Padding(5).Text("Concepto").Bold();
+                    header.Cell().Background(Colors.Grey.Lighten2).Padding(5).Text("Método / Tipo").Bold();
+                    header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignCenter().Text("Fecha").Bold();
+                    header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignCenter().Text("Hora").Bold();
+                    header.Cell().Background(Colors.Grey.Lighten2).Padding(5).AlignRight().Text("Monto").Bold();
+                });
+
+                if (filas.Count == 0)
+                {
+                    table.Cell().ColumnSpan(5).Padding(6).Text("Sin registros en el rango seleccionado.").Italic();
+                    return;
+                }
+
                 foreach (ColumnasReporte item in filas)
                 {
-                    TableRow row = new TableRow();
-                    row.Cells.Add(new TableCell(new Paragraph(new Run(item.Nombre)) { Margin = new Thickness(6, 3, 6, 3) }));
-                    row.Cells.Add(new TableCell(new Paragraph(new Run(item.Metodo)) { Margin = new Thickness(6, 3, 6, 3) }));
-                    row.Cells.Add(new TableCell(new Paragraph(new Run(item.Fecha)) { Margin = new Thickness(6, 3, 6, 3) }));
-                    row.Cells.Add(new TableCell(new Paragraph(new Run(item.Hora)) { Margin = new Thickness(6, 3, 6, 3) }));
-                    row.Cells.Add(new TableCell(new Paragraph(new Run(item.MontoTexto)) { Margin = new Thickness(6, 3, 6, 3) }));
-                    bodyGroup.Rows.Add(row);
+                    table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.Nombre);
+                    table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.Metodo);
+                    table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).AlignCenter().Text(item.Fecha);
+                    table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).AlignCenter().Text(item.Hora);
+                    table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).AlignRight().Text(item.MontoTexto);
                 }
-            }
-
-            tabla.RowGroups.Add(bodyGroup);
-            return tabla;
-        }
-
-        private static void GuardarFlowDocumentComoPdf(FlowDocument doc, string rutaPdf)
-        {
-            LocalPrintServer printServer = new LocalPrintServer();
-            PrintQueue queue = null;
-
-            foreach (PrintQueue pq in printServer.GetPrintQueues(new[] { EnumeratedPrintQueueTypes.Local, EnumeratedPrintQueueTypes.Connections }))
-            {
-                if (string.Equals(pq.Name, "Microsoft Print to PDF", StringComparison.OrdinalIgnoreCase))
-                {
-                    queue = pq;
-                    break;
-                }
-            }
-
-            if (queue == null)
-            {
-                throw new InvalidOperationException("No se encontró la impresora 'Microsoft Print to PDF' en el sistema.");
-            }
-
-            PrintTicket ticket = queue.DefaultPrintTicket;
-            ticket.PageOrientation = PageOrientation.Portrait;
-
-            // Diálogo interactivo de Windows:
-            PrintDialog dialog = new PrintDialog
-            {
-                PrintQueue = queue,
-                PrintTicket = ticket
-            };
-
-            // Nota: 'Microsoft Print to PDF' en Windows normalmente solicita nombre de archivo.
-            IDocumentPaginatorSource idpSource = doc;
-            dialog.PrintDocument(idpSource.DocumentPaginator, "Reporte RT GYM");
-
-            _ = rutaPdf;
+            });
         }
     }
 
