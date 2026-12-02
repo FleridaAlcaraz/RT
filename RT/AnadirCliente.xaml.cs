@@ -25,16 +25,28 @@ namespace RT
         private void DatosBiometricos_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (txtImc == null) return;
-            // checamos que metieron datos correctos a la bd
-            bool pesoOk = double.TryParse(txtPeso.Text.Trim(), out double peso);
-            bool estaturaOk = double.TryParse(txtEstatura.Text.Trim(), out double estatura);
 
-            //si confirmamos que todo esta bien
+            bool pesoOk = double.TryParse(
+                txtPeso.Text.Trim(),
+                System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.CurrentCulture,
+                out double peso);
+
+            bool estaturaOk = double.TryParse(
+                txtEstatura.Text.Trim(),
+                System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.CurrentCulture,
+                out double estatura);
+
             if (pesoOk && estaturaOk && peso > 0 && estatura > 0)
             {
-                //calculamos el IMC y lo insertamos en el campo de texto
+                if (estatura > 3)
+                {
+                    estatura /= 100.0;
+                }
+
                 double imc = peso / (estatura * estatura);
-                txtImc.Text = imc.ToString("0.0");
+                txtImc.Text = imc.ToString("0.00");
             }
             else
             {

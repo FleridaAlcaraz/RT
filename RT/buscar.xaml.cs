@@ -208,6 +208,16 @@ namespace RT
             {
                 fechaIngreso = dpFechaIngresoLN.SelectedDate.Value.ToString("dd/MM/yyyy");
             }
+            MessageBoxResult confirmacion = MessageBox.Show(
+                  $"¿Estás seguro de enviar a {clienteParaListaNegra.NombreCompleto} (ID: {clienteParaListaNegra.Id}) a la lista negra?",
+                  "Confirmar lista negra",
+                  MessageBoxButton.YesNo,
+                  MessageBoxImage.Warning);
+
+            if (confirmacion != MessageBoxResult.Yes)
+            {
+                return;
+            }
 
             string motivo = txtMotivoLN.Text.Trim();
             string descPruebas = txtDescripcionPruebasLN.Text.Trim();
