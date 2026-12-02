@@ -21,7 +21,7 @@ namespace RT
             // esto es dise;o, para la cosa esta al momento de inicializarse con la fecha
             dpFechaPago.SelectedDate = DateTime.Today;
             lblFechaInsumo.Text = DateTime.Today.ToString("d/MM/yyyy");
-            CargarProductos();   // AGREGADO
+            CargarProductos();   
         }
 
 

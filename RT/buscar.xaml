@@ -77,14 +77,14 @@
                           RowHeight="40"
                           MouseDoubleClick="DgResultados_MouseDoubleClick">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80"/>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="22"/>
                         <DataGridTextColumn Header="NOMBRE COMPLETO" Binding="{Binding NombreCompleto}" Width="*"/>
-                        <DataGridTextColumn Header="TEL" Binding="{Binding Telefono}" Width="140"/>
-                        <DataGridTextColumn Header="MEMBRESÍA" Binding="{Binding TipoMembresia}" Width="120"/>
-                        <DataGridTextColumn Header="FECHA INICIO" Binding="{Binding FechaInicio, StringFormat=d/MM/yyyy}" Width="130"/>
-                        <DataGridTextColumn Header="DÍAS VIGENTES" Binding="{Binding DiasVigentes}" Width="130"/>
+                        <DataGridTextColumn Header="TEL" Binding="{Binding Telefono}" Width="100"/>
+                        <DataGridTextColumn Header="MEMBRESÍA" Binding="{Binding TipoMembresia}" Width="100"/>
+                        <DataGridTextColumn Header="FECHA INICIO" Binding="{Binding FechaInicio, StringFormat=d/MM/yyyy}" Width="100"/>
+                        <DataGridTextColumn Header="DÍAS VIGENTES" Binding="{Binding DiasVigentes}" Width="100"/>
 
-                        <DataGridTextColumn Header="ESTADO" Binding="{Binding EstadoMembresia}" Width="140">
+                        <DataGridTextColumn Header="ESTADO" Binding="{Binding EstadoMembresia}" Width="100">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="FontWeight" Value="Bold"/>
@@ -97,10 +97,10 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="EDAD" Binding="{Binding Edad}" Width="80"/>
-                        <DataGridTextColumn Header="TUTOR" Binding="{Binding Tutor}" Width="150"/>
+                        <DataGridTextColumn Header="EDAD" Binding="{Binding Edad}" Width="50"/>
+                        <DataGridTextColumn Header="TUTOR" Binding="{Binding Tutor}" Width="80"/>
 
-                        <DataGridTemplateColumn Header="ACCIÓN" Width="125">
+                        <DataGridTemplateColumn Header="ACCIÓN" Width="100">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Button Content="Lista negra"

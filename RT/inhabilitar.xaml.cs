@@ -1,38 +1,107 @@
-﻿using System.Windows;
+﻿using Microsoft.Data.SqlClient;
+using System;
+using System.Collections.Generic;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace RT
 {
     public partial class inhabilitar : UserControl
     {
-        // datos de prueba de CLIENTES NO INHABILITADOS
-        int[] ids = { 1, 2 };
-        string[] nombres = { "Alejandra Lopez Medina", "Jesus Rodriguez Quiros" };
-        string[] edades = { "22 años", "24 años" };
-        string[] telefonos = { "6684455667", "6688112233" };
-        string[] emergencias = { "Papá - 6682222222", "Mamá - 6681111111" };
-        string[] tutores = { "N/A", "N/A" };
+        // datos del cliente encontrado en la BD
+        List<int> ids = new List<int>();
+        List<string> nombres = new List<string>();
+        List<string> edades = new List<string>();
+        List<string> telefonos = new List<string>();
+        List<string> emergencias = new List<string>();
+        List<string> tutores = new List<string>();
 
         int indiceActual = -1;
+
+        // texto de ejemplo
+        private const string TextoBuscarCliente = "Ingresa nombre o ID del cliente...";
 
         public inhabilitar()
         {
             InitializeComponent();
         }
 
+        // al hacer clic en el campo se vacia el texto de ejemplo
+        private void TxtBuscarCliente_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (txtBuscarCliente.Text == TextoBuscarCliente)
+            {
+                txtBuscarCliente.Text = "";
+            }
+        }
+
+        // NUEVO: si lo dejas vacio, vuelve el texto de ejemplo
+        private void TxtBuscarCliente_LostFocus(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtBuscarCliente.Text))
+            {
+                txtBuscarCliente.Text = TextoBuscarCliente;
+            }
+        }
+
         private void btnBuscar_Click(object sender, RoutedEventArgs e)
         {
-            // actualicen aca todo (buscar cliente en BD)
-            string texto = txtBuscarCliente.Text.Trim().ToLower();
+            // busca en la BD solo entre clientes no inhabilitados
+            string texto = txtBuscarCliente.Text.Trim();
             indiceActual = -1;
 
-            for (int i = 0; i < ids.Length; i++)
+            if (texto == "" || texto == TextoBuscarCliente)
             {
-                if (ids[i].ToString() == texto || nombres[i].ToLower().Contains(texto))
+                MessageBox.Show("Escribe el nombre o el ID del cliente.");
+                return;
+            }
+
+            bool esId = int.TryParse(texto, out int idBuscado);
+            if (!esId) idBuscado = -1;
+            string patron = "%" + texto.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]") + "%";
+
+            ids.Clear();
+            nombres.Clear();
+            edades.Clear();
+            telefonos.Clear();
+            emergencias.Clear();
+            tutores.Clear();
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(inicio.conexion))
                 {
-                    indiceActual = i;
-                    break;
+                    con.Open();
+                    SqlCommand cmd = new SqlCommand(
+                        "Select top 1 c.id_cliente, u.nombre, c.edad, u.telefono, c.contactoEmergencia, c.tutorLegal " +
+                        "from Cliente c inner join Usuario u on u.id_usuario = c.id_usuario " +
+                        "where u.activo = 1 and (c.id_cliente = @id or u.nombre like @nombre) " +
+                        "order by c.id_cliente", con);
+                    cmd.Parameters.AddWithValue("@id", idBuscado);
+                    cmd.Parameters.AddWithValue("@nombre", patron);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            string emergencia = reader["contactoEmergencia"].ToString().Trim();
+                            string tutor = reader["tutorLegal"].ToString().Trim();
+
+                            ids.Add(Convert.ToInt32(reader["id_cliente"]));
+                            nombres.Add(reader["nombre"].ToString());
+                            edades.Add(reader["edad"] + " años");
+                            telefonos.Add(reader["telefono"].ToString());
+                            emergencias.Add(emergencia == "" ? "N/A" : emergencia);
+                            tutores.Add(tutor == "" ? "N/A" : tutor);
+                            indiceActual = 0;
+                        }
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al buscar el cliente: " + ex.Message);
+                return;
             }
 
             if (indiceActual != -1)
@@ -64,11 +133,37 @@ namespace RT
 
         private void BtnConfirmarInhabilitar_Click(object sender, RoutedEventArgs e)
         {
-            // actualicen aca todo (inhabilitar cliente en BD)
+            
             if (indiceActual != -1)
             {
+                try
+                {
+                    using (SqlConnection con = new SqlConnection(inicio.conexion))
+                    {
+                        con.Open();
+                        SqlCommand cmd = new SqlCommand(
+                            "Update Usuario set activo = 0 where activo = 1 " +
+                            "and id_usuario = (Select id_usuario from Cliente where id_cliente = @id)", con);
+                        cmd.Parameters.AddWithValue("@id", ids[indiceActual]);
+
+                        if (cmd.ExecuteNonQuery() == 0)
+                        {
+                            MessageBox.Show("El cliente ya estaba inhabilitado o no existe.");
+                            panelModalInhabilitar.Visibility = Visibility.Collapsed;
+                            indiceActual = -1;
+                            return;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Error al inhabilitar al cliente: " + ex.Message);
+                    return;
+                }
+
                 MessageBox.Show("Cliente inhabilitado de las instalaciones.");
                 panelModalInhabilitar.Visibility = Visibility.Collapsed;
+                indiceActual = -1;
             }
         }
     }

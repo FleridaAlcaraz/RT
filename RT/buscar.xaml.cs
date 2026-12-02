@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -17,40 +18,124 @@ namespace RT
         {
             InitializeComponent();
 
-            // solo es dise;o, registra en la tabla
-            clientes = new List<ClienteBusqueda>
-            {
-                new ClienteBusqueda
-                {
-                    Id = 1,
-                    NombreCompleto = "Alejandra Lopez Medina",
-                    Telefono = "6688112233",
-                    Edad = 24,
-                    Tutor = "N/A",
-                    TipoMembresia = "Mes",
-                    FechaInicio = DateTime.Today.AddDays(-10),
-                    DatosBiometricos = "Peso: 62 kg | Estatura: 1.65 m | IMC: 22.8",
-                    DetallesRutina = "Rutina Full Body - 4 días a la semana"
-                },
-                new ClienteBusqueda
-                {
-                    Id = 2,
-                    NombreCompleto = "Jesus Rodriguez Quiros",
-                    Telefono = "6684455667",
-                    Edad = 16,
-                    Tutor = "Carlos Rodriguez",
-                    TipoMembresia = "Semana",
-                    FechaInicio = DateTime.Today.AddDays(-8),
-                    DatosBiometricos = "Peso: 78 kg | Estatura: 1.76 m | IMC: 25.2",
-                    DetallesRutina = "Rutina Fuerza / Hipertrofia - 5 días a la semana"
-                }
-            };
+            // los clientes se cargan de la BD
+            clientes = new List<ClienteBusqueda>();
+            CargarClientes();
             dgResultados.ItemsSource = clientes;
+        }
+
+        // llena la lista de clientes desde la BD
+        private void CargarClientes()
+        {
+            clientes.Clear();
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(inicio.conexion))
+                {
+                    con.Open();
+
+                    // clientes + su membresia mas reciente (si no tienen, tipo y fecha vienen NULL)
+                    string queryClientes =
+                        "Select c.id_cliente, u.nombre, u.telefono, c.edad, c.tutorLegal, c.IMC, m.tipo, m.fechaInicio " +
+                        "from Cliente c " +
+                        "inner join Usuario u on u.id_usuario = c.id_usuario " +
+                        "outer apply (select top 1 tipo, fechaInicio from Membresia " +
+                        "             where id_cliente = c.id_cliente " +
+                        "             order by fechaInicio desc, id_membresia desc) m " +
+                        "order by c.id_cliente";
+
+                    using (SqlDataReader reader = new SqlCommand(queryClientes, con).ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            ClienteBusqueda c = new ClienteBusqueda();
+                            c.Id = Convert.ToInt32(reader["id_cliente"]);
+                            c.NombreCompleto = reader["nombre"].ToString();
+                            c.Telefono = reader["telefono"].ToString();
+                            c.Edad = Convert.ToInt32(reader["edad"]);
+
+                            string tutor = reader["tutorLegal"].ToString().Trim();
+                            c.Tutor = tutor == "" ? "N/A" : tutor;
+
+                            if (reader["tipo"] != DBNull.Value)
+                            {
+                                c.TipoMembresia = reader["tipo"].ToString();
+                                c.FechaInicio = Convert.ToDateTime(reader["fechaInicio"]);
+                            }
+                            else
+                            {
+                                // sin membresia: queda como no vigente
+                                c.TipoMembresia = "Ninguna";
+                                c.FechaInicio = DateTime.MinValue;
+                            }
+
+                            decimal imc = Convert.ToDecimal(reader["IMC"]);
+                            c.DatosBiometricos = imc > 0 ? "IMC: " + imc.ToString("0.0") : "Sin datos biométricos";
+                            c.DetallesRutina = "Sin rutina asignada";
+                            clientes.Add(c);
+                        }
+                    }
+
+                    // ultima rutina de cada cliente con sus ejercicios
+                    string queryRutinas =
+                        "Select r.id_cliente, r.fechaAsignacion, r.estado, e.nombre as ejercicio, re.series, re.repeticiones " +
+                        "from Rutina r " +
+                        "inner join (select id_cliente, max(id_rutina) as id_rutina from Rutina group by id_cliente) ult " +
+                        "        on ult.id_rutina = r.id_rutina " +
+                        "left join RutinaEjercicio re on re.id_rutina = r.id_rutina " +
+                        "left join Ejercicio e on e.id_ejercicio = re.id_ejercicio " +
+                        "order by r.id_cliente";
+
+                    Dictionary<int, string> rutinas = new Dictionary<int, string>();
+                    using (SqlDataReader reader = new SqlCommand(queryRutinas, con).ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            int idCli = Convert.ToInt32(reader["id_cliente"]);
+                            if (!rutinas.ContainsKey(idCli))
+                            {
+                                rutinas[idCli] = "Rutina asignada el " +
+                                    Convert.ToDateTime(reader["fechaAsignacion"]).ToString("dd/MM/yyyy") +
+                                    " (" + reader["estado"] + ")";
+                            }
+
+                            if (reader["ejercicio"] != DBNull.Value)
+                            {
+                                string linea = "\n- " + reader["ejercicio"];
+                                if (reader["series"] != DBNull.Value && reader["repeticiones"] != DBNull.Value)
+                                {
+                                    linea += ": " + reader["series"] + "x" + reader["repeticiones"];
+                                }
+                                rutinas[idCli] += linea;
+                            }
+                        }
+                    }
+
+                    foreach (ClienteBusqueda c in clientes)
+                    {
+                        if (rutinas.ContainsKey(c.Id)) c.DetallesRutina = rutinas[c.Id];
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al cargar los clientes: " + ex.Message);
+            }
+        }
+
+        private int SiguienteId(SqlConnection con, SqlTransaction tx, string tabla, string columna)
+        {
+            SqlCommand cmd = new SqlCommand(
+                "Select isnull(max(" + columna + "), 0) + 1 from " + tabla + " with (updlock, holdlock)", con, tx);
+            return Convert.ToInt32(cmd.ExecuteScalar());
         }
 
         private void BtnBuscar_Click(object sender, RoutedEventArgs e)
         {
-            // actualicen aca todo si la búsqueda se hace directo en BD
+            // se vuelve a leer la BD
+            CargarClientes();
+            dgResultados.ItemsSource = null;   
             Filtrar();
         }
         ClienteBusqueda clienteParaListaNegra = null;
@@ -106,12 +191,49 @@ namespace RT
             string motivo = txtMotivoLN.Text.Trim();
             string descPruebas = txtDescripcionPruebasLN.Text.Trim();
 
-            // actualicen aca todo para moverle a la bd
+            // guardar en ListaNegra
+            string motivoCompleto = motivo;
+            if (descPruebas != "") motivoCompleto += "\nPruebas: " + descPruebas;
+            DateTime fechaRegistro = dpFechaIngresoLN.SelectedDate ?? DateTime.Today;
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(inicio.conexion))
+                {
+                    con.Open();
+                    using (SqlTransaction tx = con.BeginTransaction())
+                    {
+                        try
+                        {
+                            int idLista = SiguienteId(con, tx, "ListaNegra", "id_lista");
+                            SqlCommand cmd = new SqlCommand(
+                                "Insert into ListaNegra (id_lista, motivo, fechaRegistro, id_cliente) " +
+                                "values (@id, @motivo, @fecha, @cli)", con, tx);
+                            cmd.Parameters.AddWithValue("@id", idLista);
+                            cmd.Parameters.AddWithValue("@motivo", motivoCompleto);
+                            cmd.Parameters.AddWithValue("@fecha", fechaRegistro);
+                            cmd.Parameters.AddWithValue("@cli", clienteParaListaNegra.Id);
+                            cmd.ExecuteNonQuery();
+                            tx.Commit();
+                        }
+                        catch
+                        {
+                            tx.Rollback();
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al guardar en Lista Negra: " + ex.Message);
+                return;
+            }
+
             MessageBox.Show("Cliente enviado a Lista Negra.");
             panelModalListaNegra.Visibility = Visibility.Collapsed;
         }
 
-        //  Cierra el modal de lista negra 
         private void BtnCerrarModalLN_Click(object sender, RoutedEventArgs e)
         {
             panelModalListaNegra.Visibility = Visibility.Collapsed;

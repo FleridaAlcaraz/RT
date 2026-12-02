@@ -108,7 +108,7 @@
                             <!-- ID de cliente que realizó el pago -->
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="ID del cliente:" FontSize="12" FontWeight="Bold" Foreground="#222222" Margin="0,0,0,4"/>
-                                <TextBox x:Name="txtIdClientePago" Text="2" Height="32" Padding="8,4" FontSize="13" VerticalContentAlignment="Center"/>
+                                <TextBox x:Name="txtIdClientePago" Text="1" Height="32" Padding="8,4" FontSize="13" VerticalContentAlignment="Center"/>
                             </StackPanel>
                         </Grid>
                     </StackPanel>

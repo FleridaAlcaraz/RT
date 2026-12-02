@@ -59,10 +59,6 @@ namespace RT
             {
                 ContenedorVistas.Content = new Inventario();
             }
-            else if (boton.Name == "btnCorteCaja")
-            {
-                ContenedorVistas.Content = new CorteCaja();
-            }
             else if (boton.Name == "btnReportes")
             {
                 ContenedorVistas.Content = new Reporte();

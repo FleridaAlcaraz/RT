@@ -129,7 +129,6 @@
                         <Button x:Name="btnRegistrarIngreso" Content="Registrar&#x0a;Ingreso" Background="#E09A56" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
                         <Button x:Name="btnRegistrarEgreso" Content="Registrar&#x0a;Egreso" Background="#E09A56" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
                         <Button x:Name="btnInventario" Content="Inventario" Background="#E09A56" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
-                        <Button x:Name="btnCorteCaja" Content="Corte de Caja" Background="#E09A56" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
                         <Button x:Name="btnReportes" Content="Reportes" Background="#E09A56" Style="{StaticResource MenuFlechaButtonStyle}" Click="MenuOpcion_Click"/>
                     </StackPanel>
                 </ScrollViewer>
