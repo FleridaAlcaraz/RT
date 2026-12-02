@@ -11,6 +11,7 @@ namespace RT
 {
     public partial class buscar : UserControl
     {
+
         // es solo una lista de datos de ejemplo
         private readonly List<ClienteBusqueda> clientes;
 
@@ -137,6 +138,25 @@ namespace RT
             CargarClientes();
             dgResultados.ItemsSource = null;   
             Filtrar();
+        }
+
+        private void BtnModificar_Cliente(object sender, RoutedEventArgs e)
+        {
+            if (dgResultados.SelectedItem is not ClienteBusqueda clienteSeleccionado)
+            {
+                MessageBox.Show("Selecciona primero un cliente de la tabla.");
+                return;
+            }
+
+            Window ventanaPadre = Window.GetWindow(this);
+            if (ventanaPadre != null)
+            {
+                ContentControl contenedor = ventanaPadre.FindName("ContenedorVistas") as ContentControl;
+                if (contenedor != null)
+                {
+                    contenedor.Content = new ModificarCliente(clienteSeleccionado);
+                }
+            }
         }
         ClienteBusqueda clienteParaListaNegra = null;
         string archivoPruebaAdjunto = "";
@@ -329,6 +349,7 @@ namespace RT
         public string Tutor { get; set; } = string.Empty;
         public string TipoMembresia { get; set; } = "Mes";
         public DateTime FechaInicio { get; set; }
+        public string IMC { get; set; } = string.Empty;
         public string DatosBiometricos { get; set; } = string.Empty;
         public string DetallesRutina { get; set; } = string.Empty;
         public int DiasVigentes
