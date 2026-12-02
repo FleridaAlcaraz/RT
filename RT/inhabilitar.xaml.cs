@@ -35,7 +35,7 @@ namespace RT
             }
         }
 
-        // NUEVO: si lo dejas vacio, vuelve el texto de ejemplo
+        // si lo dejas vacio, vuelve el texto de ejemplo
         private void TxtBuscarCliente_LostFocus(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtBuscarCliente.Text))
@@ -131,40 +131,91 @@ namespace RT
             panelModalInhabilitar.Visibility = Visibility.Collapsed;
         }
 
+        // Elimina al cliente de la base de datos (acción permanente)
         private void BtnConfirmarInhabilitar_Click(object sender, RoutedEventArgs e)
         {
-            
-            if (indiceActual != -1)
-            {
-                try
-                {
-                    using (SqlConnection con = new SqlConnection(inicio.conexion))
-                    {
-                        con.Open();
-                        SqlCommand cmd = new SqlCommand(
-                            "Update Usuario set activo = 0 where activo = 1 " +
-                            "and id_usuario = (Select id_usuario from Cliente where id_cliente = @id)", con);
-                        cmd.Parameters.AddWithValue("@id", ids[indiceActual]);
+            if (indiceActual == -1) return;
 
-                        if (cmd.ExecuteNonQuery() == 0)
+            if (MessageBox.Show("Esto elimina al cliente " + nombres[indiceActual] + " de la base de datos y no se puede deshacer. ¿Continuar?",
+                "Confirmar", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            int idCliente = ids[indiceActual];
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(inicio.conexion))
+                {
+                    con.Open();
+                    using (SqlTransaction tx = con.BeginTransaction())
+                    {
+                        try
                         {
-                            MessageBox.Show("El cliente ya estaba inhabilitado o no existe.");
-                            panelModalInhabilitar.Visibility = Visibility.Collapsed;
-                            indiceActual = -1;
-                            return;
+                            SqlCommand usu = new SqlCommand("Select id_usuario from Cliente where id_cliente = @id", con, tx);
+                            usu.Parameters.AddWithValue("@id", idCliente);
+                            object idUsuario = usu.ExecuteScalar();
+                            if (idUsuario == null)
+                            {
+                                tx.Rollback();
+                                MessageBox.Show("El cliente ya no existe.");
+                                panelModalInhabilitar.Visibility = Visibility.Collapsed;
+                                indiceActual = -1;
+                                return;
+                            }
+
+                            // los ingresos y ventas se conservan (historial de caja), solo se desligan del cliente
+                            Ejecutar(con, tx, "Update Ingresos set id_membresia = NULL where id_membresia in (Select id_membresia from Membresia where id_cliente = @id)", idCliente);
+                            Ejecutar(con, tx, "Update Ingresos set id_pago = NULL where id_pago in (Select id_pago from Pago where id_cliente = @id)", idCliente);
+                            Ejecutar(con, tx, "Update Venta set id_cliente = NULL where id_cliente = @id", idCliente);
+
+                            // datos que dependen del cliente
+                            Ejecutar(con, tx, "Delete from RutinaEjercicio where id_rutina in (Select id_rutina from Rutina where id_cliente = @id)", idCliente);
+                            Ejecutar(con, tx, "Delete from Rutina where id_cliente = @id", idCliente);
+                            Ejecutar(con, tx, "Delete from Reserva where id_cliente = @id", idCliente);
+                            Ejecutar(con, tx, "Delete from Notificacion where id_cliente = @id", idCliente);
+                            Ejecutar(con, tx, "Delete from ListaNegra where id_cliente = @id", idCliente);
+                            Ejecutar(con, tx, "Delete from ExpedienteClinico where id_cliente = @id", idCliente);
+                            Ejecutar(con, tx, "Delete from Pago where id_cliente = @id", idCliente);
+                            Ejecutar(con, tx, "Delete from Membresia where id_cliente = @id", idCliente);
+                            Ejecutar(con, tx, "Delete from Cliente where id_cliente = @id", idCliente);
+
+                            // el Usuario se borra solo si no es tambien administrador ni recepcionista
+                            SqlCommand borrarUsu = new SqlCommand(
+                                "Delete from Usuario where id_usuario = @u " +
+                                "and not exists (Select 1 from Administrador where id_usuario = @u) " +
+                                "and not exists (Select 1 from Recepcionista where id_usuario = @u)", con, tx);
+                            borrarUsu.Parameters.AddWithValue("@u", Convert.ToInt32(idUsuario));
+                            borrarUsu.ExecuteNonQuery();
+
+                            tx.Commit();
+                        }
+                        catch
+                        {
+                            tx.Rollback();
+                            throw;
                         }
                     }
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Error al inhabilitar al cliente: " + ex.Message);
-                    return;
-                }
-
-                MessageBox.Show("Cliente inhabilitado de las instalaciones.");
-                panelModalInhabilitar.Visibility = Visibility.Collapsed;
-                indiceActual = -1;
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al eliminar al cliente: " + ex.Message);
+                return;
+            }
+
+            MessageBox.Show("Cliente eliminado de la base de datos.");
+            panelModalInhabilitar.Visibility = Visibility.Collapsed;
+            indiceActual = -1;
+        }
+
+        // ejecuta una instruccion que usa @id
+        private void Ejecutar(SqlConnection con, SqlTransaction tx, string sql, int id)
+        {
+            SqlCommand cmd = new SqlCommand(sql, con, tx);
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.ExecuteNonQuery();
         }
     }
 }
