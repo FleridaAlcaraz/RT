@@ -59,7 +59,7 @@ namespace RT
                                 "values (@id, @nombre, @fecha, @tipo, @monto)", con, tx);
                             cmd.Parameters.AddWithValue("@id", idEgreso);
                             cmd.Parameters.AddWithValue("@nombre", nombre);
-                            // fecha y hora sin segundos ni milisegundos
+                            // fecha y hora
                             DateTime ahora = DateTime.Now;
                             DateTime fecha = new DateTime(ahora.Year, ahora.Month, ahora.Day, ahora.Hour, ahora.Minute, 0);
                             cmd.Parameters.AddWithValue("@fecha", fecha);

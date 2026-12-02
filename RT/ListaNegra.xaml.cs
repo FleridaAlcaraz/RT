@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using Microsoft.Data.SqlClient;
+using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -6,25 +8,82 @@ namespace RT
 {
     public partial class ListaNegra : UserControl
     {
-        // SON DATOS DE PRUEBA, USTEDES LO SACAN DE LA BD
-        int[] ids = { 4, 7 };
-        string[] nombres = { "Omar Apodaca Romero", "Gabo Hernandez" };
-        string[] telefonos = { "6689988776", "6682233445" };
-        string[] fechasIngreso = { "14/04/2026", "02/05/2026" };
-        string[] fechasBloqueo = { "14/04/2026", "02/05/2026" };
-        string[] motivos = {
-            "Daño intencional a equipo del gimnasio (rompió unas pesas al dejarlas caer con fuerza al piso).",
-            "Incumplimiento reiterado del reglamento de convivencia dentro de las instalaciones."
-        };
-        string[] pruebas = {
-            "Evidencia: Video de cámara de seguridad #3 y reporte firmado por el instructor de turno.",
-            "Evidencia: Registro de incidencias en recepción y aviso administrativo."
-        };
+        // Los datos se llenan desde la BD
+        List<int> ids = new List<int>();
+        List<string> nombres = new List<string>();
+        List<string> telefonos = new List<string>();
+        List<string> fechasIngreso = new List<string>();
+        List<string> fechasBloqueo = new List<string>();
+        List<string> motivos = new List<string>();
+        List<string> pruebas = new List<string>();
 
         public ListaNegra()
         {
             InitializeComponent();
+            CargarDatos();
             CargarTabla();
+        }
+
+        // lee la lista negra de la BD
+        private void CargarDatos()
+        {
+            ids.Clear();
+            nombres.Clear();
+            telefonos.Clear();
+            fechasIngreso.Clear();
+            fechasBloqueo.Clear();
+            motivos.Clear();
+            pruebas.Clear();
+
+            // ListaNegra solo tiene motivo y fechaRegistro, asi que la fecha de ingreso y la de
+            // bloqueo salen de fechaRegistro. Las pruebas se guardan al final del motivo
+            // como "\nPruebas: ..." (asi las guarda el modulo de busqueda).
+            const string marcaPruebas = "\nPruebas: ";
+
+            string query =
+                "Select l.id_cliente, u.nombre, u.telefono, l.fechaRegistro, l.motivo " +
+                "from ListaNegra l " +
+                "inner join Cliente c on c.id_cliente = l.id_cliente " +
+                "inner join Usuario u on u.id_usuario = c.id_usuario " +
+                "order by l.fechaRegistro desc, l.id_lista desc";
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(inicio.conexion))
+                {
+                    con.Open();
+                    SqlCommand cmd = new SqlCommand(query, con);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string fecha = Convert.ToDateTime(reader["fechaRegistro"]).ToString("dd/MM/yyyy");
+                            string textoMotivo = reader["motivo"].ToString();
+                            string textoPruebas = "Sin pruebas registradas";
+
+                            int pos = textoMotivo.IndexOf(marcaPruebas, StringComparison.Ordinal);
+                            if (pos >= 0)
+                            {
+                                string desc = textoMotivo.Substring(pos + marcaPruebas.Length).Trim();
+                                if (desc != "") textoPruebas = desc;
+                                textoMotivo = textoMotivo.Substring(0, pos).Trim();
+                            }
+
+                            ids.Add(Convert.ToInt32(reader["id_cliente"]));
+                            nombres.Add(reader["nombre"].ToString());
+                            telefonos.Add(reader["telefono"].ToString());
+                            fechasIngreso.Add(fecha);
+                            fechasBloqueo.Add(fecha);
+                            motivos.Add(textoMotivo);
+                            pruebas.Add(textoPruebas);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al cargar la lista negra: " + ex.Message);
+            }
         }
 
         // llena la tabla
@@ -32,7 +91,7 @@ namespace RT
         {
             List<FilaListaNegra> filas = new List<FilaListaNegra>();
 
-            for (int i = 0; i < ids.Length; i++)
+            for (int i = 0; i < ids.Count; i++)
             {
                 FilaListaNegra fila = new FilaListaNegra();
                 fila.Indice = i;

@@ -22,13 +22,14 @@
                                Margin="0,0,0,16"/>
 
                     <TextBox x:Name="txtBuscarCliente"
-                             Height="36"
-                             Padding="10,6"
-                             FontSize="13"
-                             Background="#FFFFFF"
-                             Foreground="#222222"
-                             Text="Ingresa nombre o ID del cliente..."/>
-
+         Height="36"
+         Padding="10,6"
+         FontSize="13"
+         Background="#FFFFFF"
+         Foreground="#222222"
+         Text="Ingresa nombre o ID del cliente..."
+         GotFocus="TxtBuscarCliente_GotFocus"
+         LostFocus="TxtBuscarCliente_LostFocus"/>
                     <Button x:Name="btnBuscar"
                             Content="Buscar"
                             Width="96"
@@ -43,7 +44,7 @@
             </Border>
         </StackPanel>
 
-        <!-- tarjeta de Detalles del Cliente a Inhabilitar -->
+
         <Grid x:Name="panelModalInhabilitar"
               Background="#66000000"
               Visibility="Collapsed">
@@ -54,7 +55,6 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                 <StackPanel>
-                    <!-- Encabezado y botón cerrar (X) -->
                     <DockPanel LastChildFill="False" Margin="0,0,0,6">
                         <TextBlock Text="Detalles del Cliente a Inhabilitar"
                                    DockPanel.Dock="Left"
@@ -77,7 +77,6 @@
 
                     <Separator Background="#9CA3AF" Margin="0,0,0,14"/>
 
-                    <!-- Fila de datos + botón rojo Inhabilitar -->
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
