@@ -26,7 +26,6 @@
                     Padding="0">
                 <StackPanel>
                     <!-- Encabezados de la tabla -->
-                    <!-- Encabezados de la tabla -->
                     <Grid Background="#E5E7EB" Margin="10,10,10,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="80"/>
@@ -40,7 +39,6 @@
                         <TextBlock Grid.Column="1" Text="NOMBRE" FontWeight="Bold" FontSize="12" Foreground="#1F2937" Padding="12,10"/>
                         <TextBlock Grid.Column="2" Text="TELÉFONO" FontWeight="Bold" FontSize="12" Foreground="#1F2937" Padding="12,10"/>
                         <TextBlock Grid.Column="3" Text="FECHA DE INGRESO" FontWeight="Bold" FontSize="12" Foreground="#1F2937" Padding="12,10"/>
-                        <TextBlock Grid.Column="4" Text="" FontWeight="Bold" FontSize="12" Foreground="#1F2937" Padding="12,10" HorizontalAlignment="Center"/>
                     </Grid>
 
                     <!-- Filas dinamicas -->
@@ -92,20 +90,6 @@
                                                    FontSize="13"
                                                    Foreground="#222222"
                                                    Padding="12,6"/>
-
-                                        <Button Grid.Column="4"
-                                                Content="Eliminar"
-                                                Tag="{Binding}"
-                                                Click="BtnEliminarListaNegra_Click"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                Background="#DC2626"
-                                                Foreground="#FFFFFF"
-                                                FontSize="12"
-                                                FontWeight="Bold"
-                                                Padding="10,5"
-                                                BorderThickness="0"
-                                                Cursor="Hand"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
