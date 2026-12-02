@@ -44,6 +44,7 @@ namespace RT
                         "outer apply (select top 1 tipo, fechaInicio from Membresia " +
                         "             where id_cliente = c.id_cliente " +
                         "             order by fechaInicio desc, id_membresia desc) m " +
+                        "where not exists (select 1 from ListaNegra l where l.id_cliente = c.id_cliente) " +
                         "order by c.id_cliente";
 
                     using (SqlDataReader reader = new SqlCommand(queryClientes, con).ExecuteReader())
@@ -136,7 +137,7 @@ namespace RT
         {
             // se vuelve a leer la BD
             CargarClientes();
-            dgResultados.ItemsSource = null;   
+            dgResultados.ItemsSource = null;
             Filtrar();
         }
 
@@ -251,6 +252,11 @@ namespace RT
             }
 
             MessageBox.Show("Cliente enviado a Lista Negra.");
+
+            // el cliente ya no debe salir en la lista, se vuelve a leer la BD
+            CargarClientes();
+            dgResultados.ItemsSource = null;
+            Filtrar();
             panelModalListaNegra.Visibility = Visibility.Collapsed;
         }
 
